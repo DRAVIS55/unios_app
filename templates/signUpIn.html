@@ -1,0 +1,533 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login / Signup</title>
+  <style>
+    /* Reset and base styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #0d0d0d, #1a1a1a);
+      background-attachment: fixed;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      width: 100%;
+      padding: 20px;
+      margin: 0;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    /* Background logo watermark */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: min(500px, 90vw);
+      height: min(500px, 90vw);
+      background: url("{% static 'assets/Drav-Tech.png' %}") no-repeat center center;
+      background-size: contain;
+      opacity: 0.05;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .auth-container {
+      position: relative;
+      max-width: 450px;
+      width: 100%;
+      padding: clamp(20px, 5vw, 35px);
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      animation: fadeInUp 0.9s ease-in-out;
+      color: #fff;
+      text-align: center;
+      z-index: 1;
+      margin: auto;
+    }
+
+    .auth-container img.logo {
+      max-width: min(120px, 25vw);
+      margin-bottom: 15px;
+      height: auto;
+    }
+
+    .auth-container h1 {
+      font-size: clamp(20px, 5vw, 24px);
+      margin-bottom: 25px;
+      color: #fff;
+      letter-spacing: 1px;
+    }
+
+    /* Tab buttons */
+    .tab-buttons {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 25px;
+      width: 100%;
+    }
+
+    .tab-buttons button {
+      flex: 1;
+      padding: clamp(10px, 3vw, 12px);
+      border: none;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      border-radius: 8px;
+      font-size: clamp(14px, 3vw, 15px);
+      min-height: 44px;
+    }
+
+    .tab-buttons button.active {
+      background: #4a90e2;
+      transform: scale(1.02);
+    }
+
+    /* Tab content */
+    .tab-content {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.4s ease;
+      width: 100%;
+    }
+
+    .tab-content.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Form styles */
+    .tab-content form {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .tab-content p {
+      width: 100%;
+      margin-bottom: 15px;
+      text-align: left;
+    }
+
+    .tab-content label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: clamp(14px, 3vw, 15px);
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* Input fields - Responsive and consistent */
+    .tab-content input[type="text"],
+    .tab-content input[type="email"],
+    .tab-content input[type="password"],
+    .tab-content input[type="checkbox"] + label,
+    .auth-container input {
+      width: 100%;
+      padding: clamp(10px, 3vw, 12px);
+      margin: 8px 0;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      font-size: clamp(14px, 3vw, 15px);
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      outline: none;
+      transition: border-color 0.3s ease;
+      min-height: 44px;
+    }
+
+    .tab-content input[type="checkbox"] {
+      width: auto;
+      margin-right: 8px;
+      transform: scale(1.2);
+    }
+
+    .tab-content input:focus {
+      border-color: #4a90e2;
+      box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+    }
+
+    .auth-container input::placeholder {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    /* Form fields from Django forms */
+    .tab-content form p input:not([type="checkbox"]) {
+      width: 100% !important;
+      display: block;
+      margin-top: 4px;
+    }
+
+    /* Password wrapper */
+    .password-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .password-wrapper input {
+      width: 100%;
+      padding-right: 60px !important;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-size: clamp(12px, 2.5vw, 13px);
+      color: #fff;
+      font-weight: bold;
+      padding: 5px 10px;
+      min-width: 50px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 4px;
+    }
+
+    .toggle-password:hover {
+      background: rgba(74, 144, 226, 0.3);
+    }
+
+    /* Checkbox group */
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      margin: 10px 0;
+      padding: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+    }
+
+    .checkbox-group label {
+      margin-bottom: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    /* Submit button */
+    button[type=submit] {
+      width: 100%;
+      padding: clamp(12px, 3vw, 14px);
+      border: none;
+      border-radius: 10px;
+      background: #4a90e2;
+      color: white;
+      font-size: clamp(14px, 3vw, 16px);
+      margin-top: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: bold;
+      min-height: 48px;
+    }
+
+    button[type=submit]:hover {
+      background: #357ab8;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Messages */
+    .messages {
+      width: 100%;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+
+    .messages .msg {
+      padding: clamp(10px, 3vw, 12px);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      font-size: clamp(13px, 3vw, 14px);
+      animation: fadeIn 0.6s ease;
+    }
+
+    .messages .success {
+      background: rgba(46, 125, 50, 0.9);
+      color: #fff;
+    }
+
+    .messages .error {
+      background: rgba(198, 40, 40, 0.9);
+      color: #fff;
+    }
+
+    .messages .info {
+      background: rgba(21, 101, 192, 0.9);
+      color: #fff;
+    }
+
+    .messages .warning {
+      background: rgba(239, 108, 0, 0.9);
+      color: #fff;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      body {
+        padding: 15px;
+      }
+      
+      .auth-container {
+        max-width: 100%;
+        padding: clamp(15px, 4vw, 25px);
+      }
+      
+      .tab-buttons {
+        gap: 8px;
+      }
+      
+      .checkbox-group {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+      }
+      
+      .checkbox-group input[type="checkbox"] {
+        align-self: flex-start;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+      
+      .auth-container {
+        padding: 15px;
+      }
+      
+      .tab-buttons {
+        flex-direction: column;
+        gap: 8px;
+      }
+      
+      .tab-buttons button {
+        width: 100%;
+      }
+      
+      .password-wrapper input {
+        padding-right: 55px !important;
+      }
+      
+      .toggle-password {
+        min-width: 45px;
+        padding: 4px 8px;
+      }
+    }
+
+    /* Extra small devices */
+    @media (max-width: 360px) {
+      .auth-container {
+        padding: 12px;
+      }
+      
+      .tab-content input,
+      .auth-container input {
+        padding: 10px;
+        font-size: 14px;
+      }
+      
+      button[type=submit] {
+        padding: 12px;
+        font-size: 14px;
+      }
+      
+      .toggle-password {
+        font-size: 12px;
+        min-width: 40px;
+      }
+    }
+
+    /* Large screens */
+    @media (min-width: 1200px) {
+      .auth-container {
+        max-width: 500px;
+      }
+    }
+
+    /* Very small height devices */
+    @media (max-height: 600px) {
+      body {
+        padding: 10px;
+        align-items: flex-start;
+      }
+      
+      .auth-container {
+        margin-top: 20px;
+        margin-bottom: 20px;
+      }
+      
+      body::before {
+        width: min(400px, 80vw);
+        height: min(400px, 80vw);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="auth-container">
+    <img src="{% static 'assets/Drav-Tech.png' %}" alt="Drav-Tech Logo" class="logo">
+    <h1>Drav-Tech Portal</h1>
+
+    <!-- Show Django messages -->
+    {% if messages %}
+    <div class="messages">
+      {% for message in messages %}
+      <div class="msg {{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="tab-buttons">
+      <button id="loginTab" class="{% if mode == 'login' %}active{% endif %}">Login</button>
+      <button id="signupTab" class="{% if mode == 'signup' %}active{% endif %}">Sign Up</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm" class="tab-content {% if mode == 'login' %}active{% endif %}">
+      <form method="post">
+        {% csrf_token %}
+        <p>{{ login_form.username.label_tag }} {{ login_form.username }}</p>
+        <p>
+          {{ login_form.password.label_tag }}
+          <span class="password-wrapper">
+            {{ login_form.password }}
+            <button type="button" class="toggle-password">Show</button>
+          </span>
+        </p>
+        <div class="checkbox-group">
+          {{ login_form.remember_me }}
+          {{ login_form.remember_me.label_tag }}
+        </div>
+        <div class="checkbox-group">
+          {{ login_form.passwordless }}
+          {{ login_form.passwordless.label_tag }}
+        </div>
+        <input type="hidden" name="action" value="login">
+        <button type="submit">Login</button>
+      </form>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <div id="signupForm" class="tab-content {% if mode == 'signup' %}active{% endif %}">
+      <form method="post">
+        {% csrf_token %}
+        <p>{{ signup_form.username.label_tag }} {{ signup_form.username }}</p>
+        <p>{{ signup_form.email.label_tag }} {{ signup_form.email }}</p>
+        <p>
+          {{ signup_form.password.label_tag }}
+          <span class="password-wrapper">
+            {{ signup_form.password }}
+            <button type="button" class="toggle-password">Show</button>
+          </span>
+        </p>
+        <p>
+          {{ signup_form.confirm_password.label_tag }}
+          <span class="password-wrapper">
+            {{ signup_form.confirm_password }}
+            <button type="button" class="toggle-password">Show</button>
+          </span>
+        </p>
+        <input type="hidden" name="action" value="signup">
+        <button type="submit">Sign Up</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const loginTab = document.getElementById("loginTab");
+    const signupTab = document.getElementById("signupTab");
+    const loginForm = document.getElementById("loginForm");
+    const signupForm = document.getElementById("signupForm");
+
+    loginTab.addEventListener("click", () => {
+      loginTab.classList.add("active");
+      signupTab.classList.remove("active");
+      loginForm.classList.add("active");
+      signupForm.classList.remove("active");
+    });
+
+    signupTab.addEventListener("click", () => {
+      signupTab.classList.add("active");
+      loginTab.classList.remove("active");
+      signupForm.classList.add("active");
+      loginForm.classList.remove("active");
+    });
+
+    // Toggle password visibility
+    document.querySelectorAll(".toggle-password").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const wrapper = btn.parentElement;
+        const input = wrapper.querySelector('input[type="password"], input[type="text"]');
+        if (input.type === "password") {
+          input.type = "text";
+          btn.textContent = "Hide";
+        } else {
+          input.type = "password";
+          btn.textContent = "Show";
+        }
+      });
+    });
+
+    // Ensure all inputs have consistent styling
+    document.addEventListener('DOMContentLoaded', function() {
+      // Style all text inputs from Django forms
+      const textInputs = document.querySelectorAll('input[type="text"], input[type="email"], input[type="password"]');
+      textInputs.forEach(input => {
+        input.style.width = '100%';
+        input.style.display = 'block';
+        input.style.marginTop = '4px';
+      });
+      
+      // Style labels
+      const labels = document.querySelectorAll('form label');
+      labels.forEach(label => {
+        label.style.display = 'block';
+        label.style.marginBottom = '6px';
+      });
+    });
+  </script>
+</body>
+
+</html>

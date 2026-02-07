@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mess Management Admin Panel</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --light-bg: #f8f9fa;
+            --dark-bg: #2c3e50;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            background-color: var(--dark-bg);
+            color: white;
+            min-height: 100vh;
+            position: fixed;
+            width: 250px;
+            z-index: 1000;
+            box-shadow: 3px 0 10px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            background-color: rgba(0,0,0,0.2);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-menu {
+            padding-top: 20px;
+        }
+        
+        .nav-item {
+            list-style: none;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            color: rgba(255,255,255,0.8);
+            padding: 12px 20px;
+            text-decoration: none;
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: var(--secondary-color);
+        }
+        
+        .nav-link i {
+            width: 24px;
+            margin-right: 10px;
+            text-align: center;
+        }
+        
+        /* Content Styles */
+        .content-header {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .card-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            font-weight: 600;
+            background-color: #f8f9fa;
+            border-radius: 8px 8px 0 0;
+        }
+        
+        .card-body {
+            padding: 20px;
+        }
+        
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .table th {
+            background-color: #f8f9fa;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--primary-color);
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        .table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        /* Button Styles */
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #219653;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid #dee2e6;
+            color: #495057;
+        }
+        
+        .btn-outline:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 12px;
+        }
+        
+        /* Form Styles */
+        .form-control {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        /* Badge Styles */
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .badge-primary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .badge-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .badge-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        /* Loading Spinner */
+        .loading-spinner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--secondary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+        
+        .toast {
+            background-color: white;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideIn 0.3s ease;
+            min-width: 300px;
+        }
+        
+        .toast-success {
+            border-left: 4px solid var(--success-color);
+        }
+        
+        .toast-error {
+            border-left: 4px solid var(--danger-color);
+        }
+        
+        .toast-info {
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+        }
+        
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        /* Food Image */
+        .food-image {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+        
+        .image-placeholder {
+            width: 80px;
+            height: 80px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+        }
+        
+        /* Grid Layout */
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0 -10px;
+        }
+        
+        .col {
+            flex: 1;
+            padding: 0 10px;
+        }
+        
+        .col-3 { flex: 0 0 25%; max-width: 25%; }
+        .col-4 { flex: 0 0 33.333%; max-width: 33.333%; }
+        .col-6 { flex: 0 0 50%; max-width: 50%; }
+        .col-8 { flex: 0 0 66.666%; max-width: 66.666%; }
+        
+        /* Utility Classes */
+        .d-flex { display: flex; }
+        .justify-content-between { justify-content: space-between; }
+        .align-items-center { align-items: center; }
+        .text-center { text-align: center; }
+        .text-muted { color: #6c757d; }
+        .mt-2 { margin-top: 8px; }
+        .mt-3 { margin-top: 12px; }
+        .mt-4 { margin-top: 16px; }
+        .mb-2 { margin-bottom: 8px; }
+        .mb-3 { margin-bottom: 12px; }
+        .mb-4 { margin-bottom: 16px; }
+        .me-2 { margin-right: 8px; }
+        .ms-2 { margin-left: 8px; }
+        .w-100 { width: 100%; }
+        .hidden { display: none !important; }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .mobile-toggle {
+                display: flex;
+            }
+            
+            .col {
+                flex: 0 0 100%;
+                max-width: 100%;
+            }
+        }
+        
+        /* Mobile Toggle Button */
+        .mobile-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            width: 40px;
+            height: 40px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        /* Section Management */
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        /* Food Options */
+        .food-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 4px;
+        }
+        
+        .option-badge {
+            background-color: #e9ecef;
+            color: #495057;
+            padding: 2px 6px;
+            border-radius: 12px;
+            font-size: 11px;
+        }
+        
+        /* Offer Cards */
+        .offer-card {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .offer-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+        
+        /* Stat Cards */
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        
+        .stat-icon {
+            font-size: 32px;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Toggle Button -->
+    <button class="mobile-toggle" id="mobileToggle">
+        ☰
+    </button>
+    
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3 style="margin-bottom: 5px;">🍽️ Mess Admin</h3>
+            <small class="text-muted">Management Panel</small>
+        </div>
+        
+        <ul class="sidebar-menu">
+            <li class="nav-item">
+                <a href="#" class="nav-link active" data-section="dashboard">
+                    📊 Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link" data-section="foods">
+                    🍔 Food Items
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link" data-section="offers">
+                    🎯 Special Offers
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link" data-section="upload">
+                    📤 Bulk Upload
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link" data-section="settings">
+                    ⚙️ Settings
+                </a>
+            </li>
+            <li class="nav-item" style="margin-top: 20px;">
+                <a href="#" class="nav-link" id="logoutBtn">
+                    🚪 Logout
+                </a>
+            </li>
+        </ul>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="content-section active">
+            <div class="content-header">
+                <h2>Dashboard</h2>
+                <p class="text-muted">Mess management overview and statistics</p>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-3">
+                    <div class="stat-card">
+                        <div class="stat-icon">🍽️</div>
+                        <div class="stat-value" id="totalFoods">0</div>
+                        <div class="stat-label">Total Food Items</div>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <div class="stat-icon">🎯</div>
+                        <div class="stat-value" id="totalOffers">0</div>
+                        <div class="stat-label">Active Offers</div>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <div class="stat-icon">🖼️</div>
+                        <div class="stat-value" id="totalImages">0</div>
+                        <div class="stat-label">Food Images</div>
+                    </div>
+                </div>
+                <div class="col-3">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                        <div class="stat-icon">🏷️</div>
+                        <div class="stat-value" id="totalOptions">0</div>
+                        <div class="stat-label">Food Options</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-8">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>Recent Food Items</span>
+                            <button class="btn btn-sm btn-outline" data-section="foods">View All</button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Image</th>
+                                            <th>Name</th>
+                                            <th>Price</th>
+                                            <th>Options</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentFoodsBody">
+                                        <!-- Will be populated by JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-4">
+                    <div class="card mb-4">
+                        <div class="card-header">Active Offers</div>
+                        <div class="card-body">
+                            <div id="activeOffersList">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">Quick Actions</div>
+                        <div class="card-body">
+                            <button class="btn btn-primary w-100 mb-2" id="addFoodQuickBtn">
+                                ➕ Add New Food Item
+                            </button>
+                            <button class="btn btn-success w-100 mb-2" id="addOfferQuickBtn">
+                                🎯 Create New Offer
+                            </button>
+                            <button class="btn btn-outline w-100" data-section="upload">
+                                📤 Bulk Upload CSV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Foods Section -->
+        <section id="foods" class="content-section">
+            <div class="content-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h2>Food Items Management</h2>
+                    <p class="text-muted">Add, edit, or remove food items from the mess menu</p>
+                </div>
+                <button class="btn btn-primary" id="addFoodBtn">
+                    ➕ Add Food Item
+                </button>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">All Food Items</div>
+                <div class="card-body">
+                    <div class="loading-spinner" id="foodsLoading">
+                        <div class="spinner"></div>
+                        <p class="mt-3">Loading food items...</p>
+                    </div>
+                    
+                    <div class="table-container hidden" id="foodsTableContainer">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Name</th>
+                                    <th>Description</th>
+                                    <th>Price</th>
+                                    <th>Options</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="foodsTableBody">
+                                <!-- Will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center mt-3 hidden" id="foodsPagination">
+                        <div>
+                            <span id="foodsCount">0</span> items found
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-outline" id="prevPageBtn">← Previous</button>
+                            <span id="pageInfo">Page 1 of 1</span>
+                            <button class="btn btn-sm btn-outline" id="nextPageBtn">Next →</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Offers Section -->
+        <section id="offers" class="content-section">
+            <div class="content-header d-flex justify-content-between align-items-center">
+                <div>
+                    <h2>Special Offers Management</h2>
+                    <p class="text-muted">Manage special offers and promotions</p>
+                </div>
+                <button class="btn btn-success" id="addOfferBtn">
+                    🎯 Add New Offer
+                </button>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">Current Offers</div>
+                <div class="card-body">
+                    <div class="loading-spinner" id="offersLoading">
+                        <div class="spinner"></div>
+                        <p class="mt-3">Loading offers...</p>
+                    </div>
+                    
+                    <div class="row hidden" id="offersGrid">
+                        <!-- Will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Upload Section -->
+        <section id="upload" class="content-section">
+            <div class="content-header">
+                <h2>Bulk Upload</h2>
+                <p class="text-muted">Upload food items in bulk using CSV files</p>
+            </div>
+            
+            <div class="row mb-4">
+                <div class="col-6">
+                    <div class="card">
+                        <div class="card-header">CSV Upload</div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label class="form-label">Select CSV File</label>
+                                <input type="file" class="form-control" id="csvFile" accept=".csv">
+                                <small class="text-muted">Upload a CSV file with columns: name, description, price, options</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Images ZIP (Optional)</label>
+                                <input type="file" class="form-control" id="imageZip" accept=".zip">
+                                <small class="text-muted">Upload a ZIP file containing images named after food items</small>
+                            </div>
+                            
+                            <button class="btn btn-primary w-100" id="uploadCsvBtn">
+                                📤 Upload CSV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-6">
+                    <div class="card">
+                        <div class="card-header">Template & Instructions</div>
+                        <div class="card-body">
+                            <h5>CSV Format</h5>
+                            <p>Your CSV file should have the following columns:</p>
+                            <ul style="margin-left: 20px; margin-bottom: 15px;">
+                                <li><strong>name</strong>: Food item name</li>
+                                <li><strong>description</strong>: Description (optional)</li>
+                                <li><strong>price</strong>: Price (e.g., 150.00)</li>
+                                <li><strong>options</strong>: Comma-separated options</li>
+                            </ul>
+                            
+                            <div style="background-color: #e7f3ff; padding: 15px; border-radius: 6px; margin-bottom: 15px;">
+                                <h6>📝 Important Notes</h6>
+                                <ul style="margin-left: 20px; margin-bottom: 0;">
+                                    <li>First row should contain column headers</li>
+                                    <li>Images in ZIP should match food names</li>
+                                    <li>Maximum file size: 10MB</li>
+                                </ul>
+                            </div>
+                            
+                            <button class="btn btn-outline w-100" id="downloadTemplateBtn">
+                                📥 Download Template
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">Upload History</div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>File Name</th>
+                                <th>Items Added</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="uploadHistoryBody">
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">
+                                    No upload history yet
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Settings Section -->
+        <section id="settings" class="content-section">
+            <div class="content-header">
+                <h2>Settings</h2>
+                <p class="text-muted">Configure mess management settings</p>
+            </div>
+            
+            <div class="row">
+                <div class="col-6">
+                    <div class="card">
+                        <div class="card-header">General Settings</div>
+                        <div class="card-body">
+                            <form id="generalSettingsForm">
+                                <div class="form-group">
+                                    <label class="form-label">Mess Name</label>
+                                    <input type="text" class="form-control" id="messName" value="University Mess">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Currency</label>
+                                    <select class="form-control" id="currency">
+                                        <option value="KES" selected>Kenyan Shilling (KES)</option>
+                                        <option value="USD">US Dollar ($)</option>
+                                        <option value="EUR">Euro (€)</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Timezone</label>
+                                    <select class="form-control" id="timezone">
+                                        <option value="Africa/Nairobi" selected>East Africa Time (EAT)</option>
+                                        <option value="UTC">UTC</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label style="display: flex; align-items: center; gap: 8px;">
+                                        <input type="checkbox" id="enableNotifications" checked>
+                                        Enable email notifications
+                                    </label>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary">Save Settings</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-6">
+                    <div class="card">
+                        <div class="card-header">Display Settings</div>
+                        <div class="card-body">
+                            <form id="displaySettingsForm">
+                                <div class="form-group">
+                                    <label class="form-label">Items Per Page</label>
+                                    <select class="form-control" id="itemsPerPage">
+                                        <option value="10">10 items</option>
+                                        <option value="25" selected>25 items</option>
+                                        <option value="50">50 items</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Default Sort Order</label>
+                                    <select class="form-control" id="defaultSort">
+                                        <option value="newest">Newest First</option>
+                                        <option value="oldest">Oldest First</option>
+                                        <option value="name_asc">Name (A-Z)</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label style="display: flex; align-items: center; gap: 8px;">
+                                        <input type="checkbox" id="showImages" checked>
+                                        Show food images in lists
+                                    </label>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label style="display: flex; align-items: center; gap: 8px;">
+                                        <input type="checkbox" id="autoRefresh" checked>
+                                        Auto-refresh data every 5 minutes
+                                    </label>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary">Save Display Settings</button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div class="card mt-4">
+                        <div class="card-header">System Information</div>
+                        <div class="card-body">
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <div class="d-flex justify-content-between">
+                                    <span>Last Data Sync</span>
+                                    <span id="lastSync">Just now</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Total Food Items</span>
+                                    <span id="sysTotalFoods">0</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Active Offers</span>
+                                    <span id="sysActiveOffers">0</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Panel Version</span>
+                                    <span>v2.1.0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <!-- Food Modal -->
+    <div class="modal" id="foodModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Food Item</h3>
+                <button class="btn btn-sm btn-outline" id="closeFoodModal">✕</button>
+            </div>
+            <form id="foodForm">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-8">
+                            <div class="form-group">
+                                <label class="form-label">Food Name *</label>
+                                <input type="text" class="form-control" id="foodName" name="name" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-control" id="foodDescription" name="description" rows="3"></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Price *</label>
+                                <input type="number" class="form-control" id="foodPrice" name="price" step="0.01" min="0" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Options (one per line)</label>
+                                <textarea class="form-control" id="foodOptions" name="options" rows="3"></textarea>
+                                <small class="text-muted">Enter each option on a new line</small>
+                            </div>
+                        </div>
+                        
+                        <div class="col-4">
+                            <div class="form-group">
+                                <label class="form-label">Images</label>
+                                <input type="file" class="form-control" id="foodImages" name="images" multiple accept="image/*">
+                                <small class="text-muted">You can select multiple images</small>
+                            </div>
+                            
+                            <div style="border: 1px solid #dee2e6; border-radius: 6px; padding: 15px; margin-top: 20px;">
+                                <h6>Image Preview</h6>
+                                <div class="text-center" id="imagePreview">
+                                    <div class="image-placeholder">
+                                        🖼️
+                                    </div>
+                                    <p class="mt-2 text-muted">No images selected</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" id="cancelFoodBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="foodSubmitBtn">Add Food Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Offer Modal -->
+    <div class="modal" id="offerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create New Offer</h3>
+                <button class="btn btn-sm btn-outline" id="closeOfferModal">✕</button>
+            </div>
+            <form id="offerForm">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Offer Title *</label>
+                        <input type="text" class="form-control" id="offerTitle" name="title" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" id="offerDescription" name="description" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label class="form-label">Discount (%)</label>
+                                <input type="number" class="form-control" id="offerDiscount" name="discount" min="0" max="100" step="0.01">
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label class="form-label">End Date</label>
+                                <input type="date" class="form-control" id="offerEndDate" name="end_date">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" class="form-control" id="offerStartDate" name="start_date">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Offer Image</label>
+                        <input type="file" class="form-control" id="offerImage" name="image" accept="image/*">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label style="display: flex; align-items: center; gap: 8px;">
+                            <input type="checkbox" id="offerIsActive" name="is_active" checked>
+                            Activate offer immediately
+                        </label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" id="cancelOfferBtn">Cancel</button>
+                    <button type="submit" class="btn btn-success" id="offerSubmitBtn">Create Offer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Confirmation Modal -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Confirm Action</h3>
+                <button class="btn btn-sm btn-outline" id="closeConfirmModal">✕</button>
+            </div>
+            <div class="modal-body" id="confirmModalBody">
+                Are you sure you want to delete this item?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" id="cancelConfirmBtn">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Global variables
+        let currentFoodId = null;
+        let currentOfferId = null;
+        let foodsData = [];
+        let offersData = [];
+        let currentPage = 1;
+        const itemsPerPage = 10;
+        
+        // CSRF Token helper
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        
+        // Toast notification system
+        function showToast(message, type = 'success') {
+            const toastContainer = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            
+            const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+            
+            toast.innerHTML = `
+                <span style="font-size: 20px;">${icon}</span>
+                <span>${message}</span>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    toastContainer.removeChild(toast);
+                }, 300);
+            }, 5000);
+        }
+        
+        // Modal management
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        // Section navigation
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.dataset.section === sectionId) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Close sidebar on mobile
+            if (window.innerWidth < 768) {
+                document.getElementById('sidebar').classList.remove('active');
+            }
+        }
+        
+        // Load dashboard data - using your Django view
+        async function loadDashboardData() {
+            try {
+                // Load initial data from the food_admin view
+                await loadFoods();
+                await loadOffers();
+                updateDashboardStats();
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                showToast('Failed to load dashboard data', 'error');
+            }
+        }
+        
+        // Load foods from backend - using your food_admin view
+        async function loadFoods() {
+            const loadingElement = document.getElementById('foodsLoading');
+            const tableContainer = document.getElementById('foodsTableContainer');
+            const paginationElement = document.getElementById('foodsPagination');
+            
+            loadingElement.classList.remove('hidden');
+            tableContainer.classList.add('hidden');
+            paginationElement.classList.add('hidden');
+            
+            try {
+                // Try to fetch from API endpoint first
+                const response = await fetch('/api/foods-list/', {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        foodsData = data.foods || [];
+                    } else {
+                        // Fallback to food_admin view
+                        foodsData = await fetchFoodsFromAdmin();
+                    }
+                } else {
+                    // Fallback to food_admin view
+                    foodsData = await fetchFoodsFromAdmin();
+                }
+                
+            } catch (error) {
+                console.error('Error loading foods:', error);
+                showToast('Failed to load food items', 'error');
+                foodsData = [];
+            } finally {
+                loadingElement.classList.add('hidden');
+                tableContainer.classList.remove('hidden');
+                paginationElement.classList.remove('hidden');
+                renderFoods();
+                updateDashboardStats();
+            }
+        }
+        
+        // Fetch foods from food_admin view (with JSON support)
+        async function fetchFoodsFromAdmin() {
+            try {
+                const response = await fetch('/mess-admin/', {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    return data.foods || [];
+                }
+            } catch (error) {
+                console.error('Error fetching foods from admin:', error);
+            }
+            return [];
+        }
+        
+        // Load offers from backend - using your offers_api endpoint
+        async function loadOffers() {
+            const loadingElement = document.getElementById('offersLoading');
+            const gridElement = document.getElementById('offersGrid');
+            
+            loadingElement.classList.remove('hidden');
+            gridElement.classList.add('hidden');
+            
+            try {
+                const response = await fetch('/api/offers/', {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    offersData = data.offers || [];
+                } else {
+                    // Fallback: fetch from API offers list
+                    offersData = await fetchOffersFromAPI();
+                }
+            } catch (error) {
+                console.error('Error loading offers:', error);
+                offersData = [];
+            }
+            
+            renderOffers();
+            loadingElement.classList.add('hidden');
+            gridElement.classList.remove('hidden');
+            updateDashboardStats();
+        }
+        
+        // Fetch offers from API endpoint
+        async function fetchOffersFromAPI() {
+            try {
+                const response = await fetch('/api/offers-list/');
+                if (response.ok) {
+                    const data = await response.json();
+                    return data.offers || [];
+                }
+            } catch (error) {
+                console.error('Error fetching offers from API:', error);
+            }
+            return [];
+        }
+        
+        // Render foods table
+        function renderFoods() {
+            const tbody = document.getElementById('foodsTableBody');
+            const countElement = document.getElementById('foodsCount');
+            const pageInfoElement = document.getElementById('pageInfo');
+            
+            if (!foodsData || foodsData.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">
+                            No food items found. Add your first food item!
+                        </td>
+                    </tr>
+                `;
+                countElement.textContent = '0';
+                document.getElementById('prevPageBtn').disabled = true;
+                document.getElementById('nextPageBtn').disabled = true;
+                return;
+            }
+            
+            // Calculate pagination
+            const totalPages = Math.ceil(foodsData.length / itemsPerPage);
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = startIndex + itemsPerPage;
+            const pageData = foodsData.slice(startIndex, endIndex);
+            
+            // Clear table
+            tbody.innerHTML = '';
+            
+            // Add rows
+            pageData.forEach(food => {
+                const optionsHtml = Array.isArray(food.options) ? food.options.map(opt => 
+                    `<span class="option-badge">${opt}</span>`
+                ).join('') : '';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        ${food.images && food.images.length > 0 ? 
+                            `<img src="${food.images[0]}" class="food-image" alt="${food.name}">` : 
+                            `<div class="image-placeholder">🍽️</div>`
+                        }
+                    </td>
+                    <td>
+                        <strong>${food.name}</strong>
+                        <div class="food-options">${optionsHtml}</div>
+                    </td>
+                    <td>${food.description || 'No description'}</td>
+                    <td><span class="badge badge-primary">KES ${food.price}</span></td>
+                    <td>${Array.isArray(food.options) ? food.options.length : 0} options</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline me-2" onclick="editFood(${food.id})">
+                            ✏️
+                        </button>
+                        <button class="btn btn-sm btn-outline" onclick="deleteFood(${food.id})">
+                            🗑️
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            // Update pagination info
+            countElement.textContent = foodsData.length;
+            pageInfoElement.textContent = `Page ${currentPage} of ${totalPages}`;
+            
+            // Update pagination buttons
+            document.getElementById('prevPageBtn').disabled = currentPage === 1;
+            document.getElementById('nextPageBtn').disabled = currentPage === totalPages;
+            
+            // Update recent foods
+            updateRecentFoods();
+        }
+        
+        // Render offers
+        function renderOffers() {
+            const grid = document.getElementById('offersGrid');
+            const offersList = document.getElementById('activeOffersList');
+            
+            if (!offersData || offersData.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-12">
+                        <div class="text-center text-muted" style="padding: 40px;">
+                            No offers found. Create your first offer!
+                        </div>
+                    </div>
+                `;
+                offersList.innerHTML = '<p class="text-muted text-center">No active offers</p>';
+                return;
+            }
+            
+            // Clear grid
+            grid.innerHTML = '';
+            
+            // Add offer cards
+            offersData.forEach((offer) => {
+                const card = document.createElement('div');
+                card.className = 'col-4';
+                card.innerHTML = `
+                    <div class="offer-card">
+                        ${offer.image ? 
+                            `<img src="${offer.image}" class="offer-image" alt="${offer.title}">` : 
+                            `<div class="image-placeholder" style="height: 150px; display: flex; align-items: center; justify-content: center;">
+                                🎯
+                            </div>`
+                        }
+                        <div style="padding: 15px;">
+                            <h5 style="margin-bottom: 8px;">${offer.title}</h5>
+                            <p style="color: #666; margin-bottom: 12px; font-size: 14px;">${offer.description}</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                ${offer.discount ? 
+                                    `<span class="badge badge-success">${offer.discount}% OFF</span>` : 
+                                    `<span class="badge badge-warning">Special Offer</span>`
+                                }
+                                ${offer.end_date ? 
+                                    `<small class="text-muted">Ends: ${offer.end_date}</small>` : 
+                                    ''
+                                }
+                            </div>
+                        </div>
+                        <div style="padding: 0 15px 15px 15px;">
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-outline w-50" onclick="editOffer(${offer.id})">
+                                    ✏️ Edit
+                                </button>
+                                <button class="btn btn-sm btn-outline w-50" onclick="deleteOffer(${offer.id})">
+                                    🗑️ Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            
+            // Update active offers list
+            updateActiveOffers();
+        }
+        
+        // Update dashboard statistics
+        function updateDashboardStats() {
+            document.getElementById('totalFoods').textContent = foodsData.length;
+            document.getElementById('totalOffers').textContent = offersData.length;
+            document.getElementById('totalImages').textContent = foodsData.reduce((sum, food) => sum + (food.images ? food.images.length : 0), 0);
+            document.getElementById('totalOptions').textContent = foodsData.reduce((sum, food) => sum + (Array.isArray(food.options) ? food.options.length : 0), 0);
+            
+            document.getElementById('sysTotalFoods').textContent = foodsData.length;
+            document.getElementById('sysActiveOffers').textContent = offersData.length;
+            document.getElementById('lastSync').textContent = new Date().toLocaleTimeString();
+        }
+        
+        // Update recent foods
+        function updateRecentFoods() {
+            const tbody = document.getElementById('recentFoodsBody');
+            const recentFoods = foodsData.slice(0, 5);
+            
+            if (recentFoods.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            No food items yet
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = '';
+            recentFoods.forEach(food => {
+                const optionsHtml = Array.isArray(food.options) ? food.options.slice(0, 2).map(opt => 
+                    `<span class="option-badge">${opt}</span>`
+                ).join('') : '';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        ${food.images && food.images.length > 0 ? 
+                            `<img src="${food.images[0]}" class="food-image" alt="${food.name}" style="width: 60px; height: 60px;">` : 
+                            `<div class="image-placeholder" style="width: 60px; height: 60px;">🍽️</div>`
+                        }
+                    </td>
+                    <td><strong>${food.name}</strong></td>
+                    <td>KES ${food.price}</td>
+                    <td>${optionsHtml}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline" onclick="editFood(${food.id})">
+                            ✏️
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+        
+        // Update active offers list
+        function updateActiveOffers() {
+            const container = document.getElementById('activeOffersList');
+            const activeOffers = offersData.slice(0, 3);
+            
+            if (activeOffers.length === 0) {
+                container.innerHTML = '<p class="text-muted text-center">No active offers</p>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            activeOffers.forEach(offer => {
+                const item = document.createElement('div');
+                item.className = 'd-flex align-items-start mb-3';
+                item.innerHTML = `
+                    <div style="margin-right: 12px;">
+                        ${offer.discount ? 
+                            `<span class="badge badge-success" style="padding: 8px;">${offer.discount}%</span>` : 
+                            `<span class="badge badge-warning" style="padding: 8px;">🎯</span>`
+                        }
+                    </div>
+                    <div style="flex: 1;">
+                        <h6 style="margin-bottom: 4px;">${offer.title}</h6>
+                        <small class="text-muted">${offer.description ? offer.description.substring(0, 50) + '...' : 'No description'}</small>
+                        ${offer.end_date ? 
+                            `<div><small>📅 Ends: ${offer.end_date}</small></div>` : 
+                            ''
+                        }
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+        
+        // Add/Edit food
+        function openFoodModal(foodId = null) {
+            currentFoodId = foodId;
+            const modal = document.getElementById('foodModal');
+            const form = document.getElementById('foodForm');
+            const title = modal.querySelector('h3');
+            const submitBtn = document.getElementById('foodSubmitBtn');
+            
+            if (foodId) {
+                // Edit mode
+                const food = foodsData.find(f => f.id === foodId);
+                if (food) {
+                    title.textContent = 'Edit Food Item';
+                    document.getElementById('foodName').value = food.name;
+                    document.getElementById('foodDescription').value = food.description || '';
+                    document.getElementById('foodPrice').value = food.price;
+                    document.getElementById('foodOptions').value = Array.isArray(food.options) ? food.options.join('\n') : '';
+                    submitBtn.textContent = 'Update Food Item';
+                    
+                    // Update image preview
+                    const preview = document.getElementById('imagePreview');
+                    preview.innerHTML = '';
+                    if (food.images && food.images.length > 0) {
+                        food.images.forEach(img => {
+                            const imgElement = document.createElement('img');
+                            imgElement.src = img;
+                            imgElement.className = 'food-image';
+                            imgElement.style.margin = '0 5px 5px 0';
+                            preview.appendChild(imgElement);
+                        });
+                    } else {
+                        preview.innerHTML = `
+                            <div class="image-placeholder">🖼️</div>
+                            <p class="mt-2 text-muted">No images selected</p>
+                        `;
+                    }
+                }
+            } else {
+                // Add mode
+                title.textContent = 'Add New Food Item';
+                form.reset();
+                submitBtn.textContent = 'Add Food Item';
+                document.getElementById('imagePreview').innerHTML = `
+                    <div class="image-placeholder">🖼️</div>
+                    <p class="mt-2 text-muted">No images selected</p>
+                `;
+            }
+            
+            openModal('foodModal');
+        }
+        
+        // Add/Edit offer
+        function openOfferModal(offerId = null) {
+            currentOfferId = offerId;
+            const modal = document.getElementById('offerModal');
+            const form = document.getElementById('offerForm');
+            const title = modal.querySelector('h3');
+            const submitBtn = document.getElementById('offerSubmitBtn');
+            
+            if (offerId) {
+                // Edit mode
+                const offer = offersData.find(o => o.id === offerId);
+                if (offer) {
+                    title.textContent = 'Edit Offer';
+                    document.getElementById('offerTitle').value = offer.title;
+                    document.getElementById('offerDescription').value = offer.description || '';
+                    document.getElementById('offerDiscount').value = offer.discount || '';
+                    document.getElementById('offerStartDate').value = offer.start_date ? offer.start_date.substring(0, 10) : '';
+                    document.getElementById('offerEndDate').value = offer.end_date ? offer.end_date.substring(0, 10) : '';
+                    submitBtn.textContent = 'Update Offer';
+                }
+            } else {
+                // Add mode
+                title.textContent = 'Create New Offer';
+                form.reset();
+                submitBtn.textContent = 'Create Offer';
+            }
+            
+            openModal('offerModal');
+        }
+        
+        // Delete food - matches your delete_food endpoint
+        async function deleteFood(foodId) {
+            const food = foodsData.find(f => f.id === foodId);
+            if (!food) return;
+            
+            document.getElementById('confirmModalBody').innerHTML = `
+                <p>Are you sure you want to delete <strong>${food.name}</strong>?</p>
+                <p class="text-muted">This action cannot be undone.</p>
+            `;
+            
+            openModal('confirmModal');
+            
+            // Set up delete confirmation
+            document.getElementById('confirmDeleteBtn').onclick = async () => {
+                try {
+                    const csrfToken = getCookie('csrftoken');
+                    const response = await fetch(`/api/delete-food/${foodId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken,
+                            'Content-Type': 'application/json',
+                        },
+                    });
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        if (result.success) {
+                            showToast('Food item deleted successfully!');
+                            await loadFoods();
+                            closeModal('confirmModal');
+                        } else {
+                            showToast('Failed to delete food item', 'error');
+                        }
+                    } else {
+                        showToast('Failed to delete food item', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error deleting food:', error);
+                    showToast('An error occurred while deleting', 'error');
+                }
+            };
+        }
+        
+        // Delete offer - matches your delete_offer endpoint
+        async function deleteOffer(offerId) {
+            const offer = offersData.find(o => o.id === offerId);
+            if (!offer) return;
+            
+            document.getElementById('confirmModalBody').innerHTML = `
+                <p>Are you sure you want to delete the offer <strong>${offer.title}</strong>?</p>
+                <p class="text-muted">This action cannot be undone.</p>
+            `;
+            
+            openModal('confirmModal');
+            
+            // Set up delete confirmation
+            document.getElementById('confirmDeleteBtn').onclick = async () => {
+                try {
+                    const csrfToken = getCookie('csrftoken');
+                    const response = await fetch(`/api/delete-offer/${offerId}/`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken,
+                            'Content-Type': 'application/json',
+                        },
+                    });
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        if (result.success) {
+                            showToast('Offer deleted successfully!');
+                            await loadOffers();
+                            closeModal('confirmModal');
+                        } else {
+                            showToast('Failed to delete offer', 'error');
+                        }
+                    } else {
+                        showToast('Failed to delete offer', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error deleting offer:', error);
+                    showToast('An error occurred while deleting', 'error');
+                }
+            };
+        }
+        
+        // Edit food (alias for openFoodModal)
+        function editFood(foodId) {
+            openFoodModal(foodId);
+        }
+        
+        // Edit offer (alias for openOfferModal)
+        function editOffer(offerId) {
+            openOfferModal(offerId);
+        }
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mobile sidebar toggle
+            document.getElementById('mobileToggle').addEventListener('click', function() {
+                document.getElementById('sidebar').classList.toggle('active');
+            });
+            
+            // Navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const sectionId = this.dataset.section;
+                    showSection(sectionId);
+                });
+            });
+            
+            // Quick action buttons
+            document.getElementById('addFoodQuickBtn').addEventListener('click', function() {
+                showSection('foods');
+                setTimeout(() => {
+                    document.getElementById('addFoodBtn').click();
+                }, 100);
+            });
+            
+            document.getElementById('addOfferQuickBtn').addEventListener('click', function() {
+                showSection('offers');
+                setTimeout(() => {
+                    document.getElementById('addOfferBtn').click();
+                }, 100);
+            });
+            
+            // Modal open buttons
+            document.getElementById('addFoodBtn').addEventListener('click', () => openFoodModal());
+            document.getElementById('addOfferBtn').addEventListener('click', () => openOfferModal());
+            
+            // Modal close buttons
+            document.getElementById('closeFoodModal').addEventListener('click', () => closeModal('foodModal'));
+            document.getElementById('closeOfferModal').addEventListener('click', () => closeModal('offerModal'));
+            document.getElementById('closeConfirmModal').addEventListener('click', () => closeModal('confirmModal'));
+            
+            document.getElementById('cancelFoodBtn').addEventListener('click', () => closeModal('foodModal'));
+            document.getElementById('cancelOfferBtn').addEventListener('click', () => closeModal('offerModal'));
+            document.getElementById('cancelConfirmBtn').addEventListener('click', () => closeModal('confirmModal'));
+            
+            // Close modals when clicking outside
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        closeModal(this.id);
+                    }
+                });
+            });
+            
+            // Food form submission - matches your add_food endpoint
+            document.getElementById('foodForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(this);
+                const submitBtn = document.getElementById('foodSubmitBtn');
+                const originalText = submitBtn.textContent;
+                
+                // Process options - convert textarea to list
+                const optionsText = document.getElementById('foodOptions').value;
+                const optionsList = optionsText.split('\n').filter(opt => opt.trim() !== '');
+                
+                // Remove existing options field
+                formData.delete('options');
+                
+                // Add each option as separate field
+                optionsList.forEach(opt => {
+                    formData.append('options', opt.trim());
+                });
+                
+                // Disable button and show loading
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<div class="spinner" style="width: 16px; height: 16px; border-width: 2px;"></div> Processing...';
+                
+                try {
+                    const csrfToken = getCookie('csrftoken');
+                    const url = currentFoodId ? `/api/edit-food/${currentFoodId}/` : '/api/add-food/';
+                    
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken,
+                        },
+                        body: formData,
+                    });
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        if (result.success) {
+                            showToast(currentFoodId ? 'Food item updated successfully!' : 'Food item added successfully!');
+                            closeModal('foodModal');
+                            await loadFoods();
+                        } else {
+                            showToast(result.message || 'Failed to save food item', 'error');
+                        }
+                    } else {
+                        showToast('Failed to save food item', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error saving food:', error);
+                    showToast('An error occurred while saving', 'error');
+                } finally {
+                    // Restore button
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = originalText;
+                }
+            });
+            
+            // Offer form submission - matches your add_offer endpoint
+            document.getElementById('offerForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(this);
+                const submitBtn = document.getElementById('offerSubmitBtn');
+                const originalText = submitBtn.textContent;
+                
+                // Disable button and show loading
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<div class="spinner" style="width: 16px; height: 16px; border-width: 2px;"></div> Processing...';
+                
+                try {
+                    const csrfToken = getCookie('csrftoken');
+                    const url = currentOfferId ? `/api/edit-offer/${currentOfferId}/` : '/api/add-offer/';
+                    
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken,
+                        },
+                        body: formData,
+                    });
+                    
+                    if (response.ok) {
+                        const result = await response.json();
+                        if (result.success) {
+                            showToast(currentOfferId ? 'Offer updated successfully!' : 'Offer created successfully!');
+                            closeModal('offerModal');
+                            await loadOffers();
+                        } else {
+                            showToast(result.message || 'Failed to save offer', 'error');
+                        }
+                    } else {
+                        showToast('Failed to save offer', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error saving offer:', error);
+                    showToast('An error occurred while saving', 'error');
+                } finally {
+                    // Restore button
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = originalText;
+                }
+            });
+            
+            // Image preview for food modal
+            document.getElementById('foodImages').addEventListener('change', function() {
+                const preview = document.getElementById('imagePreview');
+                preview.innerHTML = '';
+                
+                if (this.files.length === 0) {
+                    preview.innerHTML = `
+                        <div class="image-placeholder">🖼️</div>
+                        <p class="mt-2 text-muted">No images selected</p>
+                    `;
+                    return;
+                }
+                
+                for (let i = 0; i < Math.min(this.files.length, 3); i++) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.className = 'food-image';
+                        img.style.margin = '0 5px 5px 0';
+                        preview.appendChild(img);
+                    };
+                    reader.readAsDataURL(this.files[i]);
+                }
+                
+                if (this.files.length > 3) {
+                    const moreText = document.createElement('p');
+                    moreText.className = 'mt-2 text-muted';
+                    moreText.textContent = `+${this.files.length - 3} more`;
+                    preview.appendChild(moreText);
+                }
+            });
+            
+            // Settings forms
+            document.getElementById('generalSettingsForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                showToast('Settings saved successfully!');
+            });
+            
+            document.getElementById('displaySettingsForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                showToast('Display settings saved!');
+            });
+            
+            // Pagination
+            document.getElementById('prevPageBtn').addEventListener('click', function() {
+                if (currentPage > 1) {
+                    currentPage--;
+                    renderFoods();
+                }
+            });
+            
+            document.getElementById('nextPageBtn').addEventListener('click', function() {
+                const totalPages = Math.ceil(foodsData.length / itemsPerPage);
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    renderFoods();
+                }
+            });
+            
+            // Logout button
+            document.getElementById('logoutBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                if (confirm('Are you sure you want to logout?')) {
+                    window.location.href = '/admin/logout/';
+                }
+            });
+            
+            // Download template
+            document.getElementById('downloadTemplateBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                showToast('Template download started...', 'info');
+            });
+            
+            // CSV upload
+            document.getElementById('uploadCsvBtn').addEventListener('click', function() {
+                const csvFile = document.getElementById('csvFile').files[0];
+                if (!csvFile) {
+                    showToast('Please select a CSV file first', 'error');
+                    return;
+                }
+                showToast('Uploading CSV file...', 'info');
+            });
+            
+            // View all foods button
+            document.querySelector('[data-section="foods"]').addEventListener('click', function(e) {
+                if (e.target.tagName === 'BUTTON') {
+                    showSection('foods');
+                }
+            });
+            
+            // Auto-refresh data
+            setInterval(() => {
+                if (document.getElementById('autoRefresh')?.checked) {
+                    loadFoods();
+                    loadOffers();
+                    updateDashboardStats();
+                }
+            }, 5 * 60 * 1000); // 5 minutes
+            
+            // Initial data load
+            loadDashboardData();
+        });
+    </script>
+</body>
+</html>

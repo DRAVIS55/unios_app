@@ -1,0 +1,1 @@
+pip install django-leaflet geopy django-cors-headers requests

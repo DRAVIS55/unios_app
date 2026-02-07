@@ -1,0 +1,2566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comrade Corner - Campus Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ================== DYNAMIC GRADIENT THEME ================== */
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #3498db;
+            --accent-light: #5dade2;
+            --accent-dark: #2980b9;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --info: #17a2b8;
+            
+            /* Light theme colors */
+            --light-bg: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            --light-card: #ffffff;
+            --light-text: #333333;
+            --light-border: #e0e0e0;
+            --light-shadow: rgba(0, 0, 0, 0.05);
+            
+            /* Dark theme colors */
+            --dark-bg: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            --dark-card: #2d2d2d;
+            --dark-text: #f0f0f0;
+            --dark-border: #404040;
+            --dark-shadow: rgba(0, 0, 0, 0.2);
+            
+            /* Current theme variables */
+            --bg-gradient: var(--light-bg);
+            --card-bg: var(--light-card);
+            --text-color: var(--light-text);
+            --border-color: var(--light-border);
+            --shadow-color: var(--light-shadow);
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --navbar-gradient: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(248,249,250,0.95) 100%);
+        }
+
+        /* Dark theme class */
+        .dark-theme {
+            --bg-gradient: var(--dark-bg);
+            --card-bg: var(--dark-card);
+            --text-color: var(--dark-text);
+            --border-color: var(--dark-border);
+            --shadow-color: var(--dark-shadow);
+            --glass-bg: rgba(45, 45, 45, 0.9);
+            --navbar-gradient: linear-gradient(135deg, rgba(26,26,26,0.95) 0%, rgba(45,45,45,0.95) 100%);
+        }
+
+        /* ================== DYNAMIC GRADIENT ANIMATION ================== */
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ================== GLOBAL STYLES ================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.3s ease, background 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-size: 200% 200%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* ================== MAIN LAYOUT ================== */
+        .main-wrapper {
+            min-height: calc(100vh - 140px);
+            padding-bottom: 20px;
+        }
+
+        .container-fluid {
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+
+        @media (min-width: 768px) {
+            .container-fluid {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+        }
+
+        @media (min-width: 1200px) {
+            .container-fluid {
+                padding-left: 30px;
+                padding-right: 30px;
+            }
+        }
+
+        /* ================== NAVBAR ENHANCEMENTS ================== */
+        .navbar {
+            background: var(--navbar-gradient) !important;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            box-shadow: 0 4px 20px var(--shadow-color);
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            color: var(--accent) !important;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .navbar-brand i {
+            font-size: 1.8rem;
+            color: var(--accent);
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Navbar Navigation Items */
+        .navbar-nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .nav-item {
+            margin: 2px 0;
+        }
+
+        .nav-link {
+            color: var(--text-color) !important;
+            font-weight: 500;
+            padding: 0.5rem 0.8rem !important;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            margin: 0 2px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid transparent;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(52, 152, 219, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .nav-link:hover::before {
+            left: 100%;
+        }
+
+        .nav-link:hover {
+            color: var(--accent) !important;
+            background: rgba(52, 152, 219, 0.1);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.2);
+            border-color: var(--accent);
+        }
+
+        .nav-link.logout {
+            color: var(--danger) !important;
+            background: rgba(231, 76, 60, 0.1);
+            border-color: rgba(231, 76, 60, 0.2);
+        }
+
+        .nav-link.logout:hover {
+            background: rgba(231, 76, 60, 0.15);
+            border-color: var(--danger);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.2);
+        }
+
+        .navbar-toggler {
+            border: 1px solid var(--border-color);
+            padding: 0.5rem;
+            color: var(--text-color);
+            background: var(--glass-bg);
+        }
+
+        .navbar-toggler:focus {
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            outline: none;
+        }
+
+        /* Navbar collapse responsive behavior */
+        @media (max-width: 991px) {
+            .navbar-collapse {
+                max-height: 80vh;
+                overflow-y: auto;
+                background: var(--glass-bg);
+                border-radius: 10px;
+                margin-top: 10px;
+                padding: 15px;
+                box-shadow: 0 10px 30px var(--shadow-color);
+                border: 1px solid var(--border-color);
+            }
+            
+            .navbar-nav {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .nav-item {
+                width: 100%;
+            }
+            
+            .nav-link {
+                padding: 0.8rem 1rem !important;
+                justify-content: flex-start;
+            }
+        }
+
+        /* Theme toggle button */
+        .theme-toggle {
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+            margin-left: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        .theme-toggle:hover {
+            transform: rotate(30deg) scale(1.1);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        /* ================== WELCOME SECTION ================== */
+        .welcome-section {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+            color: white;
+            padding: 3rem 1rem;
+            border-radius: 16px;
+            margin: 1.5rem 0 2.5rem 0;
+            box-shadow: 0 10px 30px rgba(52, 152, 219, 0.3);
+            position: relative;
+            overflow: hidden;
+            animation: gradientShift 10s ease infinite;
+            background-size: 200% 200%;
+        }
+
+        .welcome-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none" opacity="0.1"><path d="M0,0 L100,0 L100,100 Z" fill="white"/></svg>');
+            background-size: cover;
+        }
+
+        .welcome-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            position: relative;
+            background: linear-gradient(135deg, #ffffff 0%, rgba(255,255,255,0.8) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* ================== SECTION CARDS ================== */
+        .section-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 6px 20px var(--shadow-color);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            transition: all 0.4s ease;
+            position: relative;
+        }
+
+        .section-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--accent), var(--accent-light));
+            border-radius: 5px 0 0 5px;
+        }
+
+        .section-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px var(--shadow-color);
+            border-color: var(--accent);
+        }
+
+        .section-header {
+            background: rgba(248, 249, 250, 0.2);
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .dark-theme .section-header {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .section-header h2, .section-header h3 {
+            margin: 0;
+            color: var(--accent);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .section-header h3 {
+            font-size: 1.3rem;
+        }
+
+        .section-body {
+            padding: 1.5rem;
+        }
+
+        /* ================== FILTER SECTION ================== */
+        .filter-section {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin: 1rem;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+
+        .filter-form {
+            width: 100%;
+        }
+
+        .form-group {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .filter-input, .filter-select {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            background: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        .filter-input:focus, .filter-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            outline: none;
+        }
+
+        .filter-btn {
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* ================== TIMETABLE STYLES ================== */
+        .timetable-wrapper {
+            margin-top: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+            background: var(--card-bg);
+        }
+
+        .timetable-table {
+            width: 100%;
+            background: var(--card-bg);
+            border-collapse: collapse;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .timetable-table thead {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .timetable-table th {
+            padding: 1rem;
+            font-weight: 600;
+            text-align: center;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .timetable-table tbody tr {
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.3s ease;
+        }
+
+        .timetable-table tbody tr:hover {
+            background: rgba(52, 152, 219, 0.05);
+        }
+
+        .day-header {
+            background: rgba(52, 152, 219, 0.1) !important;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .day-header td {
+            padding: 1rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent);
+            border-bottom: 2px solid var(--accent);
+            text-align: left;
+            padding-left: 1.5rem;
+        }
+
+        .room-cell {
+            padding: 1rem;
+            font-weight: 700;
+            color: var(--text-color);
+            background: rgba(248, 249, 250, 0.3);
+            text-align: center;
+            min-width: 100px;
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--accent);
+            position: relative;
+        }
+
+        .timetable-table td {
+            padding: 0.75rem;
+            vertical-align: middle;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .timetable-table td:hover {
+            background: rgba(52, 152, 219, 0.08);
+        }
+
+        .unit-cell {
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.15), rgba(41, 128, 185, 0.1));
+            color: var(--accent-dark);
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin: 0.25rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: block;
+            min-width: 130px;
+            border: 1px solid rgba(52, 152, 219, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .unit-cell::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent);
+        }
+
+        .unit-cell:hover {
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.25), rgba(41, 128, 185, 0.2));
+            border-color: var(--accent);
+            transform: scale(1.03);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.2);
+        }
+
+        /* ================== LIST VIEW ================== */
+        .list-container {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 1rem;
+            max-height: 500px;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+        }
+
+        .list-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .list-container::-webkit-scrollbar-track {
+            background: var(--bg-color);
+            border-radius: 4px;
+        }
+
+        .list-container::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 4px;
+        }
+
+        .entry-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            background: var(--card-bg);
+            margin-bottom: 0.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .entry-item:hover {
+            background: rgba(52, 152, 219, 0.05);
+            border-color: var(--accent);
+            transform: translateX(5px);
+        }
+
+        .entry-item:last-child {
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 0;
+        }
+
+        .entry-day {
+            flex: 0 0 120px;
+            font-weight: 700;
+            color: var(--accent);
+            padding: 0.75rem 1rem;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid rgba(52, 152, 219, 0.3);
+            margin-right: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .entry-room {
+            flex: 0 0 100px;
+            color: var(--text-color);
+            font-weight: 600;
+            padding: 0.75rem;
+            background: rgba(248, 249, 250, 0.3);
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            margin-right: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .entry-time {
+            flex: 1;
+            color: var(--text-color);
+            font-weight: 600;
+            padding: 0.75rem;
+            border-right: 1px solid var(--border-color);
+            margin-right: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .entry-unit {
+            flex: 0 0 180px;
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.15), rgba(41, 128, 185, 0.1));
+            color: var(--accent-dark);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 700;
+            border: 1px solid rgba(52, 152, 219, 0.3);
+            font-size: 0.95rem;
+        }
+
+        /* ================== MEDIA GRID ================== */
+        .media-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.25rem;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .media-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+        }
+
+        @media (max-width: 576px) {
+            .media-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .media-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .media-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 8px 25px var(--shadow-color);
+            transform: translateY(-5px);
+        }
+
+        .media-content {
+            padding: 1.25rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .media-title {
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 0.75rem;
+            font-size: 1rem;
+            line-height: 1.4;
+        }
+
+        .media-desc {
+            color: var(--text-color);
+            opacity: 0.8;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin-bottom: 0;
+        }
+
+        /* ================== VIDEO THUMBNAILS ================== */
+        .video-thumb {
+            position: relative;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            overflow: hidden;
+            background: var(--bg-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .thumb-video, .thumb-image {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        .thumb-image {
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .video-thumb:hover .thumb-video,
+        .video-thumb:hover .thumb-image {
+            transform: scale(1.05);
+        }
+
+        .play-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            transition: all 0.4s ease;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .video-thumb:hover .play-icon {
+            background: rgba(52, 152, 219, 0.9);
+            transform: translate(-50%, -50%) scale(1.1);
+            border-color: white;
+        }
+
+        /* ================== SIDEBAR ADS ================== */
+        .sidebar-ads {
+            padding: 0 10px;
+        }
+
+        .sticky-sidebar {
+            position: sticky;
+            top: 20px;
+        }
+
+        .ad-section {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 6px 20px var(--shadow-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            color: var(--accent);
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--border-color);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ads-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .ad-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .ad-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 6px 20px var(--shadow-color);
+            transform: translateY(-3px);
+        }
+
+        .ad-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-bottom: 1px solid var(--border-color);
+            transition: transform 0.5s ease;
+        }
+
+        .ad-card:hover .ad-img {
+            transform: scale(1.03);
+        }
+
+        .ad-content {
+            padding: 1.25rem;
+        }
+
+        .ad-content h6 {
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .ad-content p {
+            color: var(--text-color);
+            opacity: 0.8;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            margin-bottom: 1rem;
+        }
+
+        /* ================== MOBILE ADS ================== */
+        .mobile-ads {
+            background: var(--glass-bg);
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            box-shadow: 0 4px 15px var(--shadow-color);
+        }
+
+        .mobile-ad-section {
+            padding: 1.25rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            margin: 0.5rem;
+            background: var(--card-bg);
+        }
+
+        .mobile-ad {
+            height: 100%;
+            border: 1px solid var(--border-color);
+        }
+
+        /* ================== BUTTON STYLES ================== */
+        .btn {
+            border-radius: 8px;
+            font-weight: 600;
+            padding: 0.6rem 1.5rem;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+            border-color: var(--accent-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-outline-secondary {
+            border-color: var(--border-color);
+            color: var(--text-color);
+        }
+
+        .btn-outline-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(52, 152, 219, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        /* ================== MEDIA VIEWER ================== */
+        .media-viewer {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .media-viewer-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 12px;
+            overflow: hidden;
+            background: black;
+            animation: zoomIn 0.3s ease;
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: -45px;
+            right: 0;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            z-index: 10000;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            border-radius: 50%;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: white;
+            transform: rotate(90deg);
+        }
+
+        #viewer-content {
+            background: black;
+            border-radius: 12px;
+            overflow: hidden;
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .viewer-video, .viewer-image {
+            width: 100%;
+            height: auto;
+            max-height: 85vh;
+            display: block;
+        }
+
+        /* ================== REEL VIEWER ================== */
+        .reel-viewer {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.97);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .reel-viewer-content {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            max-width: 800px;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .reel-close {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 1.3rem;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .reel-close:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: white;
+            transform: rotate(90deg);
+        }
+
+        .reel-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 10;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .reel-nav:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: white;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .reel-nav.prev {
+            left: 25px;
+        }
+
+        .reel-nav.next {
+            right: 25px;
+        }
+
+        .reel-scroll {
+            display: flex;
+            height: 100%;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+        }
+
+        .reel-item {
+            flex: 0 0 100%;
+            scroll-snap-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            height: 100%;
+        }
+
+        .reel-item video {
+            width: 100%;
+            max-height: 75vh;
+            border-radius: 8px;
+            background: black;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .reel-title {
+            color: white;
+            margin-top: 1.5rem;
+            text-align: center;
+            font-size: 1.1rem;
+            padding: 0.75rem 1.5rem;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-width: 80%;
+        }
+
+        /* ================== POPUP AD ================== */
+        .popup-ad {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 400px;
+            background: var(--glass-bg);
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            z-index: 9998;
+            animation: slideUp 0.5s ease-out;
+            border: 1px solid var(--border-color);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translate(-50%, 30px);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+
+        .popup-ad-content {
+            position: relative;
+            padding: 1.5rem;
+        }
+
+        .popup-ad h5 {
+            color: var(--accent);
+            margin-bottom: 1.25rem;
+            font-weight: 700;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--border-color);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .popup-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border-color);
+            font-size: 1.5rem;
+            color: var(--text-color);
+            cursor: pointer;
+            line-height: 1;
+            padding: 0;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .popup-close:hover {
+            color: var(--danger);
+            border-color: var(--danger);
+            background: rgba(231, 76, 60, 0.1);
+            transform: rotate(90deg);
+        }
+
+        .popup-ad-img {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 1.25rem;
+            border: 1px solid var(--border-color);
+            transition: transform 0.5s ease;
+        }
+
+        .popup-ad-img:hover {
+            transform: scale(1.02);
+        }
+
+        /* ================== PDF LINK STYLE ================== */
+        .pdf-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0.75rem 1.25rem;
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            border: 1px solid rgba(231, 76, 60, 0.2);
+            transition: all 0.3s ease;
+            margin-top: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .pdf-link:hover {
+            background: rgba(231, 76, 60, 0.15);
+            color: var(--danger);
+            border-color: var(--danger);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(231, 76, 60, 0.2);
+        }
+
+        /* ================== ALERT STYLES ================== */
+        .alert {
+            border: 1px solid transparent;
+            border-radius: 8px;
+            margin-bottom: 1.25rem;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 1rem 1.25rem;
+        }
+
+        .alert-success {
+            border-color: rgba(39, 174, 96, 0.3);
+            background: rgba(39, 174, 96, 0.15);
+            color: #27ae60;
+        }
+
+        .alert-warning {
+            border-color: rgba(243, 156, 18, 0.3);
+            background: rgba(243, 156, 18, 0.15);
+            color: #f39c12;
+        }
+
+        .alert-danger {
+            border-color: rgba(231, 76, 60, 0.3);
+            background: rgba(231, 76, 60, 0.15);
+            color: #e74c3c;
+        }
+
+        .alert-info {
+            border-color: rgba(52, 152, 219, 0.3);
+            background: rgba(52, 152, 219, 0.15);
+            color: #3498db;
+        }
+
+        .btn-close {
+            filter: invert(0.5);
+        }
+
+        /* ================== RESPONSIVE ADJUSTMENTS ================== */
+        @media (max-width: 1199px) {
+            .col-lg-2 {
+                flex: 0 0 220px;
+                max-width: 220px;
+            }
+            
+            .col-lg-8, .col-lg-10 {
+                flex: 1;
+            }
+            
+            .navbar-nav {
+                gap: 3px;
+            }
+            
+            .nav-link {
+                padding: 0.5rem 0.6rem !important;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 991px) {
+            .col-lg-2 {
+                display: none;
+            }
+            
+            .main-content {
+                width: 100%;
+            }
+            
+            .welcome-title {
+                font-size: 2rem;
+            }
+            
+            .welcome-subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .navbar-collapse {
+                max-height: 70vh;
+                overflow-y: auto;
+            }
+            
+            .navbar-nav {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .nav-item {
+                width: 100%;
+            }
+            
+            .nav-link {
+                padding: 0.8rem 1rem !important;
+                font-size: 1rem;
+                justify-content: flex-start;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container-fluid {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+            
+            .welcome-section {
+                padding: 2.5rem 1rem;
+                margin: 1rem 0 2rem 0;
+                border-radius: 12px;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+                padding: 1.25rem;
+            }
+            
+            .section-header h2, .section-header h3 {
+                font-size: 1.3rem;
+            }
+            
+            .filter-section {
+                padding: 1.25rem;
+                margin: 0.75rem;
+            }
+            
+            .timetable-table th,
+            .timetable-table td {
+                padding: 0.75rem;
+                font-size: 0.9rem;
+            }
+            
+            .unit-cell {
+                font-size: 0.85rem;
+                padding: 0.6rem;
+                min-width: 110px;
+            }
+            
+            .entry-item {
+                flex-wrap: wrap;
+                gap: 0.75rem;
+                padding: 1rem;
+            }
+            
+            .entry-day,
+            .entry-room,
+            .entry-time,
+            .entry-unit {
+                flex: 1 0 calc(50% - 0.75rem);
+                margin: 0;
+                padding: 0.75rem;
+                font-size: 0.9rem;
+            }
+            
+            .entry-time {
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                padding-bottom: 1rem;
+                margin-bottom: 0.75rem;
+            }
+            
+            .reel-viewer-content {
+                max-width: 100%;
+                border-radius: 0;
+            }
+            
+            .reel-item {
+                padding: 1.5rem;
+            }
+            
+            .reel-nav {
+                width: 45px;
+                height: 45px;
+                font-size: 1.1rem;
+            }
+            
+            .navbar-brand {
+                font-size: 1.2rem;
+            }
+            
+            .nav-link {
+                padding: 0.7rem 0.8rem !important;
+                font-size: 0.95rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .navbar-brand {
+                font-size: 1.3rem;
+            }
+            
+            .nav-link {
+                padding: 0.6rem !important;
+                font-size: 0.95rem;
+                justify-content: flex-start;
+                width: 100%;
+            }
+            
+            .welcome-title {
+                font-size: 1.8rem;
+            }
+            
+            .filter-form .row {
+                flex-direction: column;
+            }
+            
+            .filter-form .col-md-2,
+            .filter-form .col-md-4,
+            .filter-form .col-md-6 {
+                width: 100%;
+            }
+            
+            .media-viewer-content {
+                max-width: 98%;
+            }
+            
+            .close-btn {
+                top: -40px;
+                font-size: 1.8rem;
+            }
+            
+            .entry-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+            
+            .entry-day,
+            .entry-room,
+            .entry-time,
+            .entry-unit {
+                width: 100%;
+                text-align: left;
+                margin: 0;
+                border-radius: 6px;
+            }
+            
+            .entry-time {
+                padding-bottom: 0.75rem;
+                margin-bottom: 0.75rem;
+            }
+            
+            .theme-toggle {
+                width: 35px;
+                height: 35px;
+            }
+            
+            .navbar-nav {
+                gap: 5px;
+            }
+            
+            .nav-item {
+                margin: 1px 0;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .navbar-brand span {
+                display: none;
+            }
+            
+            .navbar-brand i {
+                font-size: 1.5rem;
+            }
+            
+            .nav-link span {
+                font-size: 0.85rem;
+            }
+            
+            .nav-link i {
+                font-size: 1rem;
+            }
+            
+            .navbar-nav {
+                gap: 3px;
+            }
+        }
+
+        /* ================== FOOTER ================== */
+        footer {
+            background: var(--glass-bg);
+            border-top: 1px solid var(--border-color);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            padding: 1.5rem 0;
+            margin-top: 2rem;
+            box-shadow: 0 -5px 20px var(--shadow-color);
+        }
+
+        footer p {
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+        }
+
+        footer a {
+            color: var(--accent) !important;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        footer a:hover {
+            color: var(--accent-dark) !important;
+            text-decoration: underline;
+        }
+
+        /* ================== PRINT STYLES ================== */
+        @media print {
+            .navbar,
+            footer,
+            .sidebar-ads,
+            .mobile-ads,
+            .popup-ad,
+            .btn,
+            .video-thumb,
+            .reel-viewer,
+            .media-viewer,
+            .theme-toggle {
+                display: none !important;
+            }
+            
+            .section-card {
+                border: 1px solid #000 !important;
+                box-shadow: none !important;
+                break-inside: avoid;
+            }
+            
+            .timetable-table {
+                border: 1px solid #000;
+            }
+            
+            .timetable-table th,
+            .timetable-table td {
+                border: 1px solid #000;
+            }
+            
+            .unit-cell {
+                border: 1px solid #000 !important;
+                background: none !important;
+                color: #000 !important;
+                box-shadow: none !important;
+            }
+            
+            .entry-item {
+                border: 1px solid #000 !important;
+            }
+            
+            body {
+                background: white !important;
+                color: black !important;
+                animation: none !important;
+            }
+        }
+
+        /* ================== LOADING ANIMATION ================== */
+        .loading-spinner {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--accent);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ================== CUSTOM SCROLLBAR ================== */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 5px;
+            border: 2px solid var(--bg-color);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-dark);
+        }
+
+        /* ================== NAVBAR RESPONSIVE FIXES ================== */
+        .navbar-collapse {
+            transition: all 0.3s ease;
+        }
+
+        .navbar-toggler:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        /* Ensure nav items don't overflow */
+        .nav-item {
+            position: relative;
+        }
+
+        /* Gradient text effect for active nav items */
+        .nav-link.active {
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(52, 152, 219, 0.05));
+            border-color: var(--accent);
+            color: var(--accent) !important;
+            font-weight: 600;
+        }
+
+        /* Dropdown for mobile if needed */
+        .nav-dropdown {
+            position: relative;
+        }
+
+        .nav-dropdown-content {
+            display: none;
+            position: absolute;
+            background: var(--glass-bg);
+            min-width: 200px;
+            box-shadow: 0 8px 25px var(--shadow-color);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            z-index: 100;
+            top: 100%;
+            left: 0;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        .nav-dropdown:hover .nav-dropdown-content {
+            display: block;
+        }
+
+        @media (max-width: 991px) {
+            .nav-dropdown-content {
+                position: static;
+                box-shadow: none;
+                border: none;
+                background: transparent;
+                padding-left: 20px;
+            }
+        }
+
+        /* Smooth animations for navbar */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .navbar-collapse.show {
+            animation: slideDown 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loadingSpinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="{% url 'portal' %}">
+                <i class="fas fa-users"></i> <span>Comrade Corner</span>
+            </a>
+            
+            <!-- Theme Toggle -->
+            <button class="theme-toggle" id="themeToggle">
+                <i class="fas fa-moon"></i>
+            </button>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav" aria-controls="navbarNav"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'timetable' %}"><i class="fas fa-calendar-alt"></i> <span>Timetable</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'index' %}"><i class="fas fa-thumbtack"></i> <span>Fixed</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'exam_timetable' %}"><i class="fas fa-file-alt"></i> <span>Exams</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="https://newshubke.pythonanywhere.com/"><i class="fas fa-newspaper"></i> <span>News</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'displayer-board' 'hostels' %}"><i class="fas fa-hotel"></i> <span>Hostels</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'displayer-board' 'reels' %}"><i class="fas fa-film"></i> <span>Reels</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'displayer-board' 'music' %}"><i class="fas fa-music"></i> <span>Music</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'displayer-board' 'memos' %}"><i class="fas fa-bullhorn"></i> <span>Memos</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'religion_home' %}"><i class="fas fa-pray"></i> <span>Religion</span></a>
+                    </li>
+                     <li class="nav-item">
+                        <a class="nav-link" href="{% url 'homepage' %}"><i class="fas fa-home"></i> <span>Homepage</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'confession-board' %}"><i class="fas fa-user-secret"></i> <span>Confessions</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url  'politics_platform' %}"><i class="fas fa-landmark"></i> <span>Politics</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'chat-board' %}"><i class="fas fa-comments"></i> <span>Live Chat</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link logout" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            <i class="fas fa-info-circle me-2"></i>{{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="container-fluid px-0">
+        <div class="main-wrapper">
+            <!-- Mobile Ads Top (visible only on mobile) -->
+            {% if ads_left or ads_right %}
+            <div class="mobile-ads d-lg-none mb-3">
+                <div class="container-fluid">
+                    <div class="row g-2">
+                        {% if ads_left %}
+                        <div class="col-12">
+                            <div class="mobile-ad-section">
+                                <h5 class="section-title"><i class="fas fa-ad"></i> Sponsored Ads</h5>
+                                <div class="row g-2">
+                                    {% for ad in ads_left %}
+                                    <div class="col-6">
+                                        <div class="ad-card mobile-ad">
+                                            {% if ad.image %}
+                                            <img src="{{ ad.image.url }}" alt="{{ ad.title }}" class="ad-img">
+                                            {% endif %}
+                                            <div class="ad-content">
+                                                <h6>{{ ad.title }}</h6>
+                                                <p class="small">{{ ad.description|truncatewords:10 }}</p>
+                                                {% if ad.link %}
+                                                <a href="{{ ad.link }}" target="_blank" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-external-link-alt"></i> Visit
+                                                </a>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="container-fluid">
+                <div class="row">
+                    <!-- Left Ads (Desktop only) -->
+                    {% if ads_left %}
+                    <div class="col-lg-2 d-none d-lg-block">
+                        <div class="sidebar-ads left-ads">
+                            <div class="sticky-sidebar">
+                                <div class="ad-section">
+                                    <h5 class="section-title"><i class="fas fa-ad"></i> Sponsored Ads</h5>
+                                    <div class="ads-grid">
+                                        {% for ad in ads_left %}
+                                        <div class="ad-card">
+                                            {% if ad.image %}
+                                            <img src="{{ ad.image.url }}" alt="{{ ad.title }}" class="ad-img">
+                                            {% endif %}
+                                            <div class="ad-content">
+                                                <h6>{{ ad.title }}</h6>
+                                                <p class="small">{{ ad.description|truncatewords:15 }}</p>
+                                                {% if ad.link %}
+                                                <a href="{{ ad.link }}" target="_blank" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-external-link-alt"></i> Visit
+                                                </a>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Main Content -->
+                    <div class="col-lg-{% if ads_left and ads_right %}8{% elif ads_left or ads_right %}10{% else %}12{% endif %}">
+                        <div class="main-content">
+                            
+                            <!-- Timetable Section -->
+                            <section class="section-card mb-5">
+                                <div class="section-header">
+                                    <h2><i class="fas fa-calendar-alt"></i> University Timetable</h2>
+                                    <div class="section-actions">
+                                        <button id="toggleView" class="btn btn-outline-secondary btn-sm">
+                                            <i class="fas fa-list"></i> Switch to List View
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Filter Form -->
+                                <div class="filter-section mb-4">
+                                    <form method="get" class="filter-form">
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="course" class="form-label">Program:</label>
+                                                    <input list="course-list" name="course" id="course" 
+                                                           value="{{ selected_course }}" 
+                                                           class="form-control filter-input"
+                                                           placeholder="Type or select course...">
+                                                    <datalist id="course-list">
+                                                        {% for c in courses %}
+                                                        <option value="{{ c|upper }}">
+                                                        {% endfor %}
+                                                    </datalist>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label for="year" class="form-label">Year:</label>
+                                                    <select name="year" id="year" class="form-select filter-select">
+                                                        <option value="">-- Select Year --</option>
+                                                        {% for y in "123456" %}
+                                                        <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>
+                                                            Year {{ y }}
+                                                        </option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-2">
+                                                <div class="form-actions">
+                                                    <button type="submit" class="btn btn-primary filter-btn w-100">
+                                                        <i class="fas fa-search"></i> Search
+                                                    </button>
+                                                    <a href="{% url 'timetable' %}" class="btn btn-outline-secondary filter-btn w-100 mt-2">
+                                                        <i class="fas fa-redo"></i> Reset
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+
+                                <!-- Timetable Table -->
+                                <div class="timetable-wrapper">
+                                    <div id="tableView" class="table-responsive">
+                                        <table class="timetable-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Room</th>
+                                                    <th>7–10 AM</th>
+                                                    <th>10–1 PM</th>
+                                                    <th>1–4 PM</th>
+                                                    <th>4–7 PM</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% regroup timetable_entries by day as day_list %}
+                                                {% for day in day_list %}
+                                                <tr class="day-header">
+                                                    <td colspan="5">
+                                                        <strong>{{ day.grouper }}</strong>
+                                                    </td>
+                                                </tr>
+                                                {% regroup day.list by room as room_list %}
+                                                {% for room in room_list %}
+                                                <tr>
+                                                    <td class="room-cell">{{ room.grouper }}</td>
+                                                    {% for slot in slots %}
+                                                    <td>
+                                                        {% for entry in room.list %}
+                                                        {% if slot == entry.time %}
+                                                        <div class="unit-cell">
+                                                            {{ entry.unit_code }} (Y{{ entry.year }})
+                                                        </div>
+                                                        {% endif %}
+                                                        {% endfor %}
+                                                    </td>
+                                                    {% endfor %}
+                                                </tr>
+                                                {% endfor %}
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <!-- List View (Hidden by default) -->
+                                    <div id="listView" class="d-none">
+                                        <div class="list-container">
+                                            {% for entry in timetable_entries %}
+                                            <div class="entry-item">
+                                                <div class="entry-day">{{ entry.day }}</div>
+                                                <div class="entry-room">{{ entry.room }}</div>
+                                                <div class="entry-time">{{ entry.time }}</div>
+                                                <div class="entry-unit">{{ entry.unit_code }}</div>
+                                            </div>
+                                            {% empty %}
+                                            <div class="text-center py-5">
+                                                <i class="fas fa-calendar-times fa-3x mb-3" style="color: var(--accent); opacity: 0.5;"></i>
+                                                <p class="text-muted">No timetable entries found</p>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <!-- Content Grid -->
+                            <div class="row g-4">
+                                <!-- News Section -->
+                                <div class="col-xl-6">
+                                    <section class="section-card">
+                                        <div class="section-header">
+                                            <h3><i class="fas fa-newspaper"></i> Latest News</h3>
+                                            <a href="https://newshubke.pythonanywhere.com/" class="btn btn-primary btn-sm">
+                                                View All <i class="fas fa-arrow-right"></i>
+                                            </a>
+                                        </div>
+                                        <div class="section-body">
+                                            <div class="media-grid">
+                                                {% for news in news_list %}
+                                                <div class="media-card">
+                                                    <div class="media-content">
+                                                        <h6 class="media-title">{{ news.title }}</h6>
+                                                        {% if news.media %}
+                                                        <div class="media-preview">
+                                                            {% if ".mp4" in news.media.url %}
+                                                            <div class="video-thumb" onclick="openMediaViewer('{{ news.media.url }}', 'video')">
+                                                                <video class="thumb-video" preload="metadata" muted playsinline>
+                                                                    <source src="{{ news.media.url }}" type="video/mp4">
+                                                                </video>
+                                                                <div class="play-icon"><i class="fas fa-play"></i></div>
+                                                            </div>
+                                                            {% else %}
+                                                            <img src="{{ news.media.url }}" alt="{{ news.title }}"
+                                                                 class="thumb-image"
+                                                                 onclick="openMediaViewer('{{ news.media.url }}', 'image')">
+                                                            {% endif %}
+                                                        </div>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                                {% empty %}
+                                                <div class="text-center py-4">
+                                                    <i class="fas fa-newspaper fa-3x mb-3" style="color: var(--accent); opacity: 0.5;"></i>
+                                                    <p class="text-muted">No news available</p>
+                                                </div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </section>
+                                </div>
+
+                                <!-- Memos Section -->
+                                <div class="col-xl-6">
+                                    <section class="section-card">
+                                        <div class="section-header">
+                                            <h3><i class="fas fa-bullhorn"></i> University Memos</h3>
+                                            <a href="/displayer/memos/" class="btn btn-primary btn-sm">
+                                                View All <i class="fas fa-arrow-right"></i>
+                                            </a>
+                                        </div>
+                                        <div class="section-body">
+                                            <div class="media-grid">
+                                                {% for memo in memos %}
+                                                <div class="media-card">
+                                                    <div class="media-content">
+                                                        <h6 class="media-title">{{ memo.title }}</h6>
+                                                        {% if memo.file %}
+                                                        {% if ".pdf" in memo.file.url %}
+                                                        <a href="{{ memo.file.url }}" target="_blank" class="pdf-link">
+                                                            <i class="fas fa-file-pdf"></i> Open PDF Document
+                                                        </a>
+                                                        {% else %}
+                                                        <img src="{{ memo.file.url }}" alt="{{ memo.title }}"
+                                                             class="thumb-image"
+                                                             onclick="openMediaViewer('{{ memo.file.url }}', 'image')">
+                                                        {% endif %}
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                                {% empty %}
+                                                <div class="text-center py-4">
+                                                    <i class="fas fa-file-alt fa-3x mb-3" style="color: var(--accent); opacity: 0.5;"></i>
+                                                    <p class="text-muted">No memos available</p>
+                                                </div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </section>
+                                </div>
+
+                                <!-- Reels Section -->
+                                <div class="col-xl-6">
+                                    <section class="section-card">
+                                        <div class="section-header">
+                                            <h3><i class="fas fa-film"></i> Campus Reels</h3>
+                                            <a href="/displayer/reels/" class="btn btn-primary btn-sm">
+                                                View All <i class="fas fa-arrow-right"></i>
+                                            </a>
+                                        </div>
+                                        <div class="section-body">
+                                            {% if reels %}
+                                            {% with first_reel=reels.0 %}
+                                            {% if first_reel.video %}
+                                            <div class="reel-preview">
+                                                <div class="video-thumb" onclick="openReelViewer(0)">
+                                                    <video class="thumb-video" preload="metadata" muted playsinline>
+                                                        <source src="{{ first_reel.video.url }}" type="video/mp4">
+                                                    </video>
+                                                    <div class="play-icon"><i class="fas fa-play"></i></div>
+                                                </div>
+                                                <p class="reel-caption mt-3">{{ first_reel.video.title }}</p>
+                                            </div>
+                                            {% endif %}
+                                            {% endwith %}
+                                            {% else %}
+                                            <div class="text-center py-4">
+                                                <i class="fas fa-video fa-3x mb-3" style="color: var(--accent); opacity: 0.5;"></i>
+                                                <p class="text-muted">No reels uploaded</p>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </section>
+                                </div>
+
+                                <!-- Hostels Section -->
+                                <div class="col-xl-6">
+                                    <section class="section-card">
+                                        <div class="section-header">
+                                            <h3><i class="fas fa-hotel"></i> Available Hostels</h3>
+                                            <a href="/displayer/hostels/" class="btn btn-primary btn-sm">
+                                                View All <i class="fas fa-arrow-right"></i>
+                                            </a>
+                                        </div>
+                                        <div class="section-body">
+                                            <div class="media-grid">
+                                                {% for hostel in hostels %}
+                                                <div class="media-card">
+                                                    {% if hostel.image %}
+                                                    <img src="{{ hostel.image.url }}" alt="Hostel"
+                                                         class="thumb-image"
+                                                         onclick="openMediaViewer('{{ hostel.image.url }}', 'image')">
+                                                    {% endif %}
+                                                    <div class="media-content">
+                                                        <p class="media-desc">{{ hostel.description|truncatewords:15 }}</p>
+                                                    </div>
+                                                </div>
+                                                {% empty %}
+                                                <div class="text-center py-4">
+                                                    <i class="fas fa-bed fa-3x mb-3" style="color: var(--accent); opacity: 0.5;"></i>
+                                                    <p class="text-muted">No hostels listed</p>
+                                                </div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </section>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Ads (Desktop only) -->
+                    {% if ads_right %}
+                    <div class="col-lg-2 d-none d-lg-block">
+                        <div class="sidebar-ads right-ads">
+                            <div class="sticky-sidebar">
+                                <div class="ad-section">
+                                    <h5 class="section-title"><i class="fas fa-briefcase"></i> More Ads</h5>
+                                    <div class="ads-grid">
+                                        {% for ad in ads_right %}
+                                        <div class="ad-card">
+                                            {% if ad.image %}
+                                            <img src="{{ ad.image.url }}" alt="{{ ad.title }}" class="ad-img">
+                                            {% endif %}
+                                            <div class="ad-content">
+                                                <h6>{{ ad.title }}</h6>
+                                                <p class="small">{{ ad.description|truncatewords:15 }}</p>
+                                                {% if ad.link %}
+                                                <a href="{{ ad.link }}" target="_blank" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-external-link-alt"></i> Visit
+                                                </a>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center">
+        <div class="container">
+            <p class="mb-2"><i class="fas fa-rocket"></i> Powered by DravTech</p>
+            <p class="mb-0 small">
+                <a href="https://dravis55.pythonanywhere.com" target="_blank" class="text-decoration-none">
+                    <i class="fas fa-portrait"></i> Portfolio
+                </a> | © {% now "Y" %} Comrade Corner
+            </p>
+        </div>
+    </footer>
+
+    <!-- Media Viewer -->
+    <div id="media-viewer" class="media-viewer">
+        <div class="media-viewer-content">
+            <button class="close-btn" onclick="closeMediaViewer()"><i class="fas fa-times"></i></button>
+            <div id="viewer-content"></div>
+        </div>
+    </div>
+
+    <!-- Reel Viewer -->
+    <div id="reel-viewer" class="reel-viewer">
+        <div class="reel-viewer-content">
+            <button class="reel-close" onclick="closeReelViewer()"><i class="fas fa-times"></i></button>
+            <button class="reel-nav prev" onclick="navigateReel(-1)"><i class="fas fa-chevron-left"></i></button>
+            <button class="reel-nav next" onclick="navigateReel(1)"><i class="fas fa-chevron-right"></i></button>
+            <div id="reel-scroll" class="reel-scroll">
+                {% for reel in reels %}
+                {% if reel.video %}
+                <div class="reel-item">
+                    <video src="{{ reel.video.url }}" controls playsinline></video>
+                    <p class="reel-title">{{ reel.video.title }}</p>
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Popup Ad -->
+    {% if ads_inline %}
+    <div id="popup-ad" class="popup-ad">
+        <div class="popup-ad-content">
+            <button class="popup-close"><i class="fas fa-times"></i></button>
+            <h5><i class="fas fa-ad"></i> Sponsored Content</h5>
+            {% for ad in ads_inline %}
+            <div class="ad-item">
+                {% if ad.image %}
+                <a href="{{ ad.link }}" target="_blank">
+                    <img src="{{ ad.image.url }}" alt="Ad" class="popup-ad-img">
+                </a>
+                {% elif ad.embed_code %}
+                {{ ad.embed_code|safe }}
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = themeToggle.querySelector('i');
+        
+        // Check for saved theme or default to light
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        if (savedTheme === 'dark') {
+            document.body.classList.add('dark-theme');
+            themeIcon.classList.remove('fa-moon');
+            themeIcon.classList.add('fa-sun');
+        }
+        
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-theme');
+            const isDark = document.body.classList.contains('dark-theme');
+            
+            if (isDark) {
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        // Loading Spinner
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        
+        function showLoading() {
+            loadingSpinner.style.display = 'flex';
+        }
+        
+        function hideLoading() {
+            loadingSpinner.style.display = 'none';
+        }
+        
+        // Simulate loading on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(hideLoading, 800);
+            
+            // Initialize all tooltips
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+
+        // Timetable View Toggle
+        document.getElementById('toggleView').addEventListener('click', function() {
+            const tableView = document.getElementById('tableView');
+            const listView = document.getElementById('listView');
+            const isTableView = !tableView.classList.contains('d-none');
+            
+            if (isTableView) {
+                tableView.classList.add('d-none');
+                listView.classList.remove('d-none');
+                this.innerHTML = '<i class="fas fa-table"></i> Switch to Table View';
+            } else {
+                tableView.classList.remove('d-none');
+                listView.classList.add('d-none');
+                this.innerHTML = '<i class="fas fa-list"></i> Switch to List View';
+            }
+        });
+
+        // Media Viewer Functions
+        function openMediaViewer(url, type) {
+            showLoading();
+            const viewer = document.getElementById('media-viewer');
+            const content = document.getElementById('viewer-content');
+            
+            // Stop any playing videos
+            document.querySelectorAll('video').forEach(video => {
+                video.pause();
+            });
+            
+            setTimeout(() => {
+                if (type === 'video') {
+                    content.innerHTML = `
+                        <video controls autoplay class="viewer-video" onloadeddata="hideLoading()">
+                            <source src="${url}" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    `;
+                } else {
+                    content.innerHTML = `<img src="${url}" alt="Media" class="viewer-image" onload="hideLoading()">`;
+                }
+                
+                viewer.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }, 300);
+        }
+
+        function closeMediaViewer() {
+            const viewer = document.getElementById('media-viewer');
+            const video = viewer.querySelector('video');
+            
+            if (video) {
+                video.pause();
+            }
+            
+            viewer.style.display = 'none';
+            document.body.style.overflow = '';
+            document.getElementById('viewer-content').innerHTML = '';
+        }
+
+        // Reel Viewer Functions
+        let currentReelIndex = 0;
+
+        function openReelViewer(index) {
+            showLoading();
+            const viewer = document.getElementById('reel-viewer');
+            viewer.style.display = 'flex';
+            currentReelIndex = index;
+            
+            // Scroll to selected reel
+            setTimeout(() => {
+                const scroll = document.getElementById('reel-scroll');
+                const item = scroll.children[currentReelIndex];
+                item.scrollIntoView({ behavior: 'smooth', inline: 'center' });
+                
+                // Play the video
+                const video = item.querySelector('video');
+                if (video) {
+                    video.play().then(() => {
+                        hideLoading();
+                    }).catch(() => {
+                        hideLoading();
+                    });
+                } else {
+                    hideLoading();
+                }
+            }, 300);
+        }
+
+        function closeReelViewer() {
+            const viewer = document.getElementById('reel-viewer');
+            const videos = viewer.querySelectorAll('video');
+            
+            // Stop all reel videos
+            videos.forEach(video => video.pause());
+            
+            viewer.style.display = 'none';
+        }
+
+        function navigateReel(direction) {
+            const scroll = document.getElementById('reel-scroll');
+            const items = scroll.children;
+            currentReelIndex = (currentReelIndex + direction + items.length) % items.length;
+            
+            const item = items[currentReelIndex];
+            item.scrollIntoView({ behavior: 'smooth', inline: 'center' });
+            
+            // Play the new video
+            const video = item.querySelector('video');
+            if (video) {
+                setTimeout(() => video.play(), 500);
+            }
+        }
+
+        // Popup Ad Handling
+        document.addEventListener('DOMContentLoaded', function() {
+            const popup = document.getElementById('popup-ad');
+            if (popup && window.innerWidth <= 768) {
+                const closeBtn = popup.querySelector('.popup-close');
+                const lastClosed = localStorage.getItem('popupAdClosed');
+                const now = Date.now();
+                
+                // Show popup if not closed in last hour
+                if (!lastClosed || now - lastClosed > 3600000) {
+                    setTimeout(() => {
+                        popup.style.display = 'block';
+                        
+                        // Auto-close after 20 seconds
+                        setTimeout(() => {
+                            if (popup.style.display === 'block') {
+                                popup.style.display = 'none';
+                                localStorage.setItem('popupAdClosed', Date.now());
+                            }
+                        }, 20000);
+                    }, 60000); // Show after 1 minute
+                }
+                
+                // Manual close
+                if (closeBtn) {
+                    closeBtn.addEventListener('click', () => {
+                        popup.style.display = 'none';
+                        localStorage.setItem('popupAdClosed', Date.now());
+                    });
+                }
+            }
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeMediaViewer();
+                    closeReelViewer();
+                }
+                
+                // Reel navigation with arrow keys
+                if (document.getElementById('reel-viewer').style.display === 'flex') {
+                    if (e.key === 'ArrowLeft') {
+                        navigateReel(-1);
+                    } else if (e.key === 'ArrowRight') {
+                        navigateReel(1);
+                    }
+                }
+            });
+            
+            // Close viewers when clicking outside
+            document.getElementById('media-viewer').addEventListener('click', function(e) {
+                if (e.target === this) closeMediaViewer();
+            });
+            
+            document.getElementById('reel-viewer').addEventListener('click', function(e) {
+                if (e.target === this) closeReelViewer();
+            });
+            
+            // Prevent video autoplay on page load
+            document.querySelectorAll('.thumb-video').forEach(video => {
+                video.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+            });
+            
+            // Smooth scrolling for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+            
+            // Initialize viewers as hidden
+            document.getElementById('media-viewer').style.display = 'none';
+            document.getElementById('reel-viewer').style.display = 'none';
+            
+            // Close mobile menu when clicking a link
+            const navLinks = document.querySelectorAll('.nav-link');
+            const navbarCollapse = document.querySelector('.navbar-collapse');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth < 992) {
+                        const bsCollapse = bootstrap.Collapse.getInstance(navbarCollapse) || new bootstrap.Collapse(navbarCollapse, {
+                            toggle: false
+                        });
+                        bsCollapse.hide();
+                    }
+                });
+            });
+            
+            // Add animation to cards on scroll
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+            
+            // Observe all section cards
+            document.querySelectorAll('.section-card').forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                observer.observe(card);
+            });
+            
+            // Navbar hover effects
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+                
+                item.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // Gradient animation controller
+            let gradientAnimationEnabled = true;
+            
+            // Optional: Add button to toggle gradient animation
+            const toggleGradientBtn = document.createElement('button');
+            toggleGradientBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            toggleGradientBtn.className = 'theme-toggle';
+            toggleGradientBtn.style.position = 'fixed';
+            toggleGradientBtn.style.bottom = '20px';
+            toggleGradientBtn.style.right = '20px';
+            toggleGradientBtn.style.zIndex = '1000';
+            toggleGradientBtn.title = 'Toggle Gradient Animation';
+            
+            toggleGradientBtn.addEventListener('click', function() {
+                gradientAnimationEnabled = !gradientAnimationEnabled;
+                if (gradientAnimationEnabled) {
+                    document.body.style.animationPlayState = 'running';
+                    this.innerHTML = '<i class="fas fa-pause"></i>';
+                } else {
+                    document.body.style.animationPlayState = 'paused';
+                    this.innerHTML = '<i class="fas fa-play"></i>';
+                }
+            });
+            
+            // Uncomment to add gradient toggle button
+            // document.body.appendChild(toggleGradientBtn);
+            
+            // Handle window resize for navbar
+            let resizeTimer;
+            window.addEventListener('resize', function() {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(function() {
+                    // Re-initialize navbar if needed
+                    const navbar = document.querySelector('.navbar-collapse');
+                    if (window.innerWidth >= 992 && navbar.classList.contains('show')) {
+                        const bsCollapse = bootstrap.Collapse.getInstance(navbar);
+                        if (bsCollapse) bsCollapse.hide();
+                    }
+                }, 250);
+            });
+        });
+    </script>
+</body>
+</html>

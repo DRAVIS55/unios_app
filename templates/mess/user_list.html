@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🍽 Chuka University Mess</title>
+  <style>
+    /* Reset and Base Styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      color: #333;
+      line-height: 1.6;
+    }
+
+    /* Header with improved animation */
+    header {
+      background: linear-gradient(135deg, #2c3e50, #34495e);
+      color: #fff;
+      padding: 25px 20px;
+      text-align: center;
+      font-size: 2em;
+      font-weight: 700;
+      letter-spacing: 1px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+    
+    header::before {
+      content: "🍴";
+      margin-right: 15px;
+      font-size: 1.2em;
+    }
+    
+    header::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        45deg,
+        transparent 30%,
+        rgba(255, 255, 255, 0.1) 50%,
+        transparent 70%
+      );
+      animation: gentleShine 6s infinite linear;
+      transform: rotate(45deg);
+    }
+    
+    @keyframes gentleShine {
+      0% { transform: translateX(-100%) rotate(45deg); }
+      100% { transform: translateX(100%) rotate(45deg); }
+    }
+
+    /* Enhanced intro section */
+    .intro {
+      width: 100%;
+      padding: 40px 20px;
+      text-align: center;
+      color: #fff;
+      background: linear-gradient(135deg, #2e7d32, #43a047, #66bb6a);
+      background-size: 300% 300%;
+      animation: gradientMove 15s ease infinite;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .intro::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path fill="rgba(255,255,255,0.05)" d="M0,0 L100,0 L100,100 Z"/></svg>');
+      background-size: cover;
+    }
+    
+    @keyframes gradientMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    .intro h2 {
+      font-size: 2em;
+      margin-bottom: 15px;
+      position: relative;
+      display: inline-block;
+      padding-bottom: 10px;
+    }
+    
+    .intro h2::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 2px;
+    }
+    
+    .intro-content {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    
+    .intro p {
+      font-size: 1.1em;
+      line-height: 1.8;
+      margin-bottom: 15px;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Enhanced responsive grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 30px;
+      padding: 40px 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    
+    /* Improved card design with better image handling */
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    }
+    
+    /* Enhanced image container */
+    .image-container {
+      position: relative;
+      width: 100%;
+      height: 250px;
+      overflow: hidden;
+      background: linear-gradient(45deg, #f5f5f5, #e0e0e0);
+    }
+    
+    .card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    
+    .card:hover .image-container img {
+      transform: scale(1.05);
+    }
+    
+    /* Fallback for missing images */
+    .image-container::before {
+      content: "🍽";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 3em;
+      opacity: 0.3;
+      z-index: 1;
+      display: none;
+    }
+    
+    .image-container:has(img[src=""])::before,
+    .image-container:not(:has(img))::before {
+      display: block;
+    }
+    
+    /* Enhanced card content */
+    .card-content {
+      padding: 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .card h3 {
+      margin: 0 0 15px 0;
+      color: #2c3e50;
+      font-size: 1.4em;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    
+    /* Improved description with smooth scrolling */
+    .description {
+      flex: 1;
+      max-height: 120px;
+      overflow-y: auto;
+      color: #5d6d7e;
+      font-size: 0.95em;
+      margin-bottom: 15px;
+      padding-right: 10px;
+      line-height: 1.6;
+    }
+    
+    .description::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .description::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+    
+    .description::-webkit-scrollbar-thumb {
+      background: linear-gradient(to bottom, #43a047, #2e7d32);
+      border-radius: 10px;
+    }
+    
+    /* Price styling */
+    .price {
+      font-weight: 700;
+      color: #e74c3c;
+      font-size: 1.3em;
+      margin-top: auto;
+      padding-top: 15px;
+      border-top: 2px solid #f5f5f5;
+    }
+    
+    /* Options list */
+    .options-list {
+      margin: 10px 0;
+      padding-left: 20px;
+    }
+    
+    .options-list li {
+      color: #7f8c8d;
+      font-size: 0.9em;
+      margin-bottom: 5px;
+      position: relative;
+    }
+    
+    .options-list li::before {
+      content: "•";
+      color: #43a047;
+      font-weight: bold;
+      display: inline-block;
+      width: 1em;
+      margin-left: -1em;
+    }
+
+    /* Enhanced offers section */
+    .offers {
+      background: linear-gradient(135deg, #f8fff9 0%, #e8f5e9 100%);
+      padding: 60px 20px;
+      text-align: center;
+      border-top: 8px solid #2e7d32;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .offers::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none" opacity="0.05"><path fill="%232e7d32" d="M0,100 L50,0 L100,100 Z"/></svg>');
+      background-size: 100px 100px;
+    }
+    
+    .offers h2 {
+      font-size: 2.2em;
+      color: #2e7d32;
+      margin-bottom: 40px;
+      position: relative;
+      display: inline-block;
+      padding-bottom: 10px;
+    }
+    
+    .offers h2::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 150px;
+      height: 4px;
+      background: linear-gradient(to right, transparent, #43a047, transparent);
+      border-radius: 2px;
+    }
+    
+    /* Loading spinner */
+    .loading {
+      display: inline-block;
+      width: 50px;
+      height: 50px;
+      border: 5px solid #f3f3f3;
+      border-top: 5px solid #43a047;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+      header {
+        font-size: 1.6em;
+        padding: 20px 15px;
+      }
+      
+      .intro {
+        padding: 30px 15px;
+      }
+      
+      .intro h2 {
+        font-size: 1.6em;
+      }
+      
+      .intro p {
+        font-size: 1em;
+      }
+      
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+        padding: 20px 15px;
+      }
+      
+      .image-container {
+        height: 200px;
+      }
+      
+      .offers h2 {
+        font-size: 1.8em;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      header {
+        font-size: 1.4em;
+        padding: 15px 10px;
+      }
+      
+      .intro h2 {
+        font-size: 1.4em;
+      }
+      
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        padding: 15px 10px;
+      }
+      
+      .card-content {
+        padding: 15px;
+      }
+      
+      .card h3 {
+        font-size: 1.2em;
+      }
+      
+      .description {
+        font-size: 0.9em;
+        max-height: 100px;
+      }
+      
+      .price {
+        font-size: 1.2em;
+      }
+    }
+    
+    /* Print styles */
+    @media print {
+      .card {
+        break-inside: avoid;
+        box-shadow: none;
+        border: 1px solid #ddd;
+      }
+      
+      .card:hover {
+        transform: none;
+      }
+      
+      .intro, .offers {
+        background: #fff !important;
+        color: #000 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>Welcome to Chuka University Mess</header>
+
+  <section class="intro">
+    <div class="intro-content">
+      <h2>Fresh • Affordable • Delicious</h2>
+      <p>
+        At Chuka University Mess, we pride ourselves on offering a wide variety of 
+        nutritious meals and refreshing drinks to fuel your academic journey. 
+        From hearty breakfasts to wholesome lunches and delightful dinners, 
+        every meal is prepared with care, quality, and student satisfaction in mind.
+      </p>
+      <p>
+        Explore our menu below and discover meals made to keep you energized 
+        throughout the day. Bon appétit! 🍲
+      </p>
+    </div>
+  </section>
+
+  <div class="grid">
+    {% for food in foods %}
+      <div class="card">
+        <div class="image-container">
+          {% if food.first_image %}
+            <img 
+              src="{{ food.first_image }}" 
+              alt="{{ food.name }}"
+              loading="lazy"
+              onerror="this.onerror=null; this.style.display='none';"
+            >
+          {% endif %}
+        </div>
+        <div class="card-content">
+          <h3>{{ food.name }}</h3>
+          <div class="description">{{ food.description }}</div>
+          {% if food.options.all %}
+            <ul class="options-list">
+              {% for option in food.options.all %}
+                <li>{{ option.option }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+          <p class="price">Ksh {{ food.price }}</p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Dynamic Offers Section -->
+  <section class="offers">
+    <h2>🔥 Latest Offers & Updates</h2>
+    <div class="grid" id="offers-container">
+      <div style="text-align: center; width: 100%;">
+        <div class="loading"></div>
+        <p style="margin-top: 15px; color: #666;">Loading offers...</p>
+      </div>
+    </div>
+  </section>
+
+  <script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const offersContainer = document.getElementById("offers-container");
+    
+    // Function to handle image loading errors
+    function handleImageError(img) {
+      img.style.display = 'none';
+      const container = img.closest('.image-container');
+      if (container) {
+        container.classList.add('has-error');
+      }
+    }
+    
+    // Set up image error handlers for existing images
+    document.querySelectorAll('.card img').forEach(img => {
+      img.addEventListener('error', () => handleImageError(img));
+    });
+    
+    // Fetch offers
+    fetch("{% url 'offers_api' %}")
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+        return response.json();
+      })
+      .then(data => {
+        offersContainer.innerHTML = "";
+        
+        if (!data.offers || data.offers.length === 0) {
+          offersContainer.innerHTML = `
+            <div style="text-align: center; width: 100%; padding: 40px;">
+              <p style="color: #2e7d32; font-size: 1.2em; margin-bottom: 10px;">
+                🎉 No special offers today!
+              </p>
+              <p style="color: #777;">
+                Check back later for amazing deals!
+              </p>
+            </div>
+          `;
+          return;
+        }
+        
+        data.offers.forEach(offer => {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="image-container">
+              ${offer.image ? `
+                <img 
+                  src="${offer.image}" 
+                  alt="${offer.title}"
+                  loading="lazy"
+                  onerror="handleImageError(this)"
+                >
+              ` : ''}
+            </div>
+            <div class="card-content">
+              <h3>${offer.title || 'Special Offer'}</h3>
+              <div class="description">${offer.description || 'No description available.'}</div>
+              ${offer.discount ? `<p class="price" style="color: #e74c3c;">${offer.discount}% OFF</p>` : ''}
+              ${offer.end_date ? `
+                <small style="color: #7f8c8d; margin-top: 10px; display: block;">
+                  ⏰ Valid until: ${new Date(offer.end_date).toLocaleDateString()}
+                </small>
+              ` : ''}
+            </div>
+          `;
+          offersContainer.appendChild(card);
+        });
+        
+        // Re-attach event listeners to new images
+        offersContainer.querySelectorAll('img').forEach(img => {
+          img.addEventListener('error', () => handleImageError(img));
+        });
+      })
+      .catch(error => {
+        console.error('Error fetching offers:', error);
+        offersContainer.innerHTML = `
+          <div style="text-align: center; width: 100%; padding: 40px;">
+            <p style="color: #e74c3c; font-size: 1.2em; margin-bottom: 10px;">
+              ⚠️ Unable to load offers
+            </p>
+            <p style="color: #777;">
+              Please check your connection and try again.
+            </p>
+          </div>
+        `;
+      });
+  });
+  </script>
+</body>
+</html>

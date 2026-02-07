@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>503 - Service Unavailable</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+        .error-code {
+            font-size: 5rem;
+            color: #fd7e14;
+            margin: 2rem 0;
+        }
+        .maintenance-info {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 2rem 0;
+        }
+        .progress-bar {
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+        .progress {
+            height: 100%;
+            background: #28a745;
+            width: 0%;
+            transition: width 1s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-code">503</div>
+    <h1>Service Unavailable</h1>
+    
+    <div class="maintenance-info">
+        <h3>🛠️ Scheduled Maintenance</h3>
+        <p>We're currently performing scheduled maintenance to improve our service.</p>
+        
+        <div class="progress-bar">
+            <div class="progress" id="maintenanceProgress"></div>
+        </div>
+        
+        <p><strong>Estimated completion:</strong> <span id="eta">01:00 PM UTC</span></p>
+        <p><strong>Started:</strong> <span id="startTime">12:00 PM UTC</span></p>
+    </div>
+    
+    <p>We apologize for the inconvenience. The service should be back shortly.</p>
+    
+    <div style="display: flex; justify-content: center; gap: 1rem; margin: 2rem 0; flex-wrap: wrap;">
+        <a href="/status" class="btn" style="background: #17a2b8;">Status Page</a>
+        <a href="https://twitter.com/youraccount" class="btn" style="background: #1da1f2;" target="_blank">Updates on Twitter</a>
+        <a href="mailto:support@example.com" class="btn" style="background: #6c757d;">Contact Us</a>
+    </div>
+    
+    <div style="margin-top: 3rem; font-size: 0.9rem; color: #666;">
+        <p>Page will auto-refresh every 60 seconds.</p>
+    </div>
+    
+    <script>
+        // Animate progress bar
+        setTimeout(() => {
+            document.getElementById('maintenanceProgress').style.width = '65%';
+        }, 500);
+        
+        // Auto-refresh
+        setTimeout(() => {
+            window.location.reload();
+        }, 60000);
+    </script>
+</body>
+</html>

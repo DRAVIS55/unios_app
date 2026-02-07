@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>429 - Too Many Requests</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+        .error-code {
+            font-size: 5rem;
+            color: #ffc107;
+            margin: 2rem 0;
+        }
+        .rate-limit-info {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 2rem 0;
+            text-align: left;
+        }
+        .timer {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #dc3545;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="error-code">429</div>
+    <h1>Too Many Requests</h1>
+    
+    <p>You've sent too many requests in a short period of time.</p>
+    
+    <div class="rate-limit-info">
+        <h3>Rate Limit Information</h3>
+        <p><strong>Limit:</strong> 100 requests per minute</p>
+        <p><strong>Reset in:</strong> <span class="timer" id="resetTimer">60</span> seconds</p>
+        <p><strong>Your IP:</strong> <code>${CLIENT_IP}</code></p>
+    </div>
+    
+    <div style="background: #fff3cd; border: 1px solid #ffc107; padding: 1rem; border-radius: 4px; margin: 2rem 0;">
+        <p><strong>To avoid rate limiting:</strong></p>
+        <ul style="text-align: left;">
+            <li>Implement exponential backoff in your API calls</li>
+            <li>Cache responses when possible</li>
+            <li>Reduce request frequency</li>
+            <li>Consider using batch endpoints if available</li>
+        </ul>
+    </div>
+    
+    <a href="/" class="btn">Homepage</a>
+    <a href="/docs/api" class="btn" style="background: #6c757d;">API Documentation</a>
+    
+    <script>
+        // Countdown timer
+        let resetTime = 60;
+        const timerElement = document.getElementById('resetTimer');
+        
+        const countdown = setInterval(() => {
+            resetTime--;
+            timerElement.textContent = resetTime;
+            
+            if (resetTime <= 0) {
+                clearInterval(countdown);
+                timerElement.innerHTML = '<span style="color: #28a745;">Reset complete!</span>';
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 2000);
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

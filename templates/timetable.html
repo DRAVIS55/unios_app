@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}University Timetable | Comrade Corner{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    {% load static %}
+    <link rel="icon" href="{% static 'assets/favicon.ico' %}" type="image/x-icon">
+    <style>
+        :root {
+            --bg-dark: #0f0f0f;
+            --bg-darker: #0a0a0a;
+            --text-light: #e0e0e0;
+            --text-lighter: #ffffff;
+            --text-muted: #a0a0a0;
+            --border-dark: #333333;
+            --border-darker: #222222;
+            --accent: #4361ee;
+            --accent-hover: #3a56d4;
+        }
+
+        body.light-theme {
+            --bg-dark: #f8f9fa;
+            --bg-darker: #ffffff;
+            --text-light: #333333;
+            --text-lighter: #000000;
+            --text-muted: #6c757d;
+            --border-dark: #dee2e6;
+            --border-darker: #ced4da;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+            min-height: 100vh;
+        }
+
+        .theme-toggle-btn {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 1000;
+            background: var(--accent);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle-btn:hover {
+            background: var(--accent-hover);
+            transform: scale(1.1);
+        }
+
+        .navbar-dark {
+            background-color: var(--bg-darker) !important;
+            border-bottom: 1px solid var(--border-dark);
+        }
+
+        .nav-link {
+            color: var(--text-light) !important;
+        }
+
+        .nav-link:hover {
+            color: var(--accent) !important;
+        }
+
+        .main-wrapper {
+            padding: 2rem 0;
+            min-height: calc(100vh - 120px);
+        }
+
+        .page-title {
+            color: var(--text-lighter);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .page-subtitle {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .filter-card {
+            background: var(--bg-darker);
+            border: 1px solid var(--border-dark);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .filter-title {
+            color: var(--text-lighter);
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .form-control, .form-select {
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border-dark);
+            color: var(--text-light);
+            border-radius: 6px;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background-color: var(--bg-darker);
+            border-color: var(--accent);
+            color: var(--text-light);
+            box-shadow: 0 0 0 2px rgba(67, 97, 238, 0.25);
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        .btn-outline-secondary {
+            border-color: var(--border-dark);
+            color: var(--text-muted);
+        }
+
+        .btn-outline-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .timetable-container {
+            background: var(--bg-darker);
+            border: 1px solid var(--border-dark);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .timetable {
+            width: 100%;
+            background: transparent;
+            border-collapse: collapse;
+            color: var(--text-light);
+        }
+
+        .timetable thead {
+            background: var(--bg-dark);
+            border-bottom: 2px solid var(--border-dark);
+        }
+
+        .timetable th {
+            padding: 1rem;
+            font-weight: 600;
+            text-align: center;
+            border: 1px solid var(--border-dark);
+            color: var(--text-lighter);
+        }
+
+        .day-row {
+            background: var(--bg-dark);
+        }
+
+        .day-row td {
+            padding: 1rem;
+            font-weight: 600;
+            color: var(--accent);
+            border: none;
+        }
+
+        .room {
+            background: var(--bg-dark);
+            font-weight: 700;
+            padding: 1rem;
+            text-align: center;
+            border-right: 1px solid var(--border-dark);
+            position: sticky;
+            left: 0;
+            color: var(--text-lighter);
+        }
+
+        .timetable td {
+            padding: 0.75rem;
+            border: 1px solid var(--border-dark);
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .unit {
+            background: var(--accent);
+            color: white;
+            padding: 0.75rem 0.5rem;
+            border-radius: 6px;
+            margin: 0.25rem 0;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: block;
+            transition: transform 0.2s ease;
+        }
+
+        .unit:hover {
+            transform: translateY(-2px);
+        }
+
+        .year-badge {
+            display: block;
+            font-size: 0.7rem;
+            margin-top: 0.25rem;
+            opacity: 0.9;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+        }
+
+        footer {
+            background-color: var(--bg-darker) !important;
+            border-top: 1px solid var(--border-dark);
+            color: var(--text-light);
+        }
+
+        .alert {
+            background-color: var(--bg-darker);
+            border: 1px solid var(--border-dark);
+            color: var(--text-light);
+        }
+
+        @media (max-width: 768px) {
+            .theme-toggle-btn {
+                top: 70px;
+                right: 15px;
+                width: 35px;
+                height: 35px;
+            }
+            
+            .timetable th,
+            .timetable td {
+                padding: 0.5rem;
+                font-size: 0.9rem;
+            }
+            
+            .unit {
+                padding: 0.5rem 0.25rem;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media print {
+            .theme-toggle-btn,
+            .navbar,
+            footer,
+            .filter-card,
+            .btn {
+                display: none !important;
+            }
+            
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            
+            .timetable-container {
+                border: 1px solid #000 !important;
+            }
+            
+            .timetable th,
+            .timetable td {
+                border: 1px solid #000 !important;
+            }
+        }
+    </style>
+</head>
+<body class="dark-theme">
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle-btn" id="themeToggle">
+        <span id="themeIcon">☀️</span>
+    </button>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="{% url 'portal' %}">
+                👥 Comrade Corner
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav" aria-controls="navbarNav"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'homepage' %}">🏠︎ Homepage</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'timetable' %}">📅 Timetable</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'index' %}">📌 Fixed</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'exam_timetable' %}">📝 Exams</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="https://newshubke.pythonanywhere.com/">📰 News</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-warning" href="{% url 'logout' %}">🚪 Logout</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% if messages %}
+    <div class="container mt-2">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="container-fluid">
+        <div class="main-wrapper">
+            <div class="container">
+                <!-- Page Header -->
+                <div class="mb-4">
+                    <h1 class="page-title">📅 University Timetable</h1>
+                    <p class="page-subtitle">View and filter class schedules by program and year</p>
+                </div>
+
+                <!-- Filter Section -->
+                <div class="filter-card">
+                    <h3 class="filter-title">Filter Timetable</h3>
+                    <form method="get" class="row g-3">
+                        <div class="col-md-6">
+                            <label for="course" class="form-label">Program / Course</label>
+                            <input type="text" list="course-list" name="course" id="course"
+                                   class="form-control" value="{{ selected_course }}"
+                                   placeholder="Type program code (e.g., COS, MAT, BCS)">
+                            <datalist id="course-list">
+                                {% for c in courses %}
+                                    <option value="{{ c|upper }}">
+                                {% endfor %}
+                            </datalist>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="year" class="form-label">Year of Study</label>
+                            <select name="year" id="year" class="form-select">
+                                <option value="">All Years</option>
+                                {% for y in "123456" %}
+                                    <option value="{{ y }}" {% if selected_year == y %}selected{% endif %}>
+                                        Year {{ y }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2 d-flex align-items-end">
+                            <div class="d-grid gap-2 d-md-flex">
+                                <button type="submit" class="btn btn-primary me-2">
+                                    🔍 Search
+                                </button>
+                                <a href="{% url 'timetable' %}" class="btn btn-outline-secondary">
+                                    ⟳ Reset
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Timetable Display -->
+                {% if timetable_entries %}
+                    <div class="timetable-container">
+                        <div class="table-responsive">
+                            <table class="timetable">
+                                <thead>
+                                    <tr>
+                                        <th>Room</th>
+                                        {% for slot in slots %}
+                                            <th>{{ slot }}</th>
+                                        {% endfor %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% regroup timetable_entries by day as day_list %}
+                                    {% for day in day_list %}
+                                        <tr class="day-row">
+                                            <td colspan="{{ slots|length|add:'1' }}">
+                                                📅 {{ day.grouper }}
+                                            </td>
+                                        </tr>
+                                        {% regroup day.list by room as room_list %}
+                                        {% for room in room_list %}
+                                            <tr>
+                                                <td class="room">{{ room.grouper }}</td>
+                                                {% for slot in slots %}
+                                                    <td>
+                                                        {% for entry in room.list %}
+                                                            {% if entry.slot == slot %}
+                                                                <div class="unit">
+                                                                    {{ entry.unit_code }}
+                                                                    <span class="year-badge">Y{{ entry.year }}</span>
+                                                                </div>
+                                                            {% endif %}
+                                                        {% endfor %}
+                                                    </td>
+                                                {% endfor %}
+                                            </tr>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="text-muted mt-3">
+                        Showing {{ timetable_entries|length }} timetable entries
+                        {% if selected_course %} • Program: {{ selected_course|upper }}{% endif %}
+                        {% if selected_year %} • Year: {{ selected_year }}{% endif %}
+                    </div>
+
+                {% else %}
+                    <div class="no-results">
+                        <h4>📅 No Timetable Found</h4>
+                        <p class="mb-3">No timetable entries match your search criteria.</p>
+                        <a href="{% url 'timetable' %}" class="btn btn-primary">
+                            ⟳ Show All Entries
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-3 mt-4">
+        <div class="container text-center">
+            <p class="mb-1">🚀 Powered by DravTech</p>
+            <p class="mb-0 small">
+                <a href="https://dravis55.pythonanywhere.com" target="_blank" class="text-decoration-none" style="color: var(--accent);">
+                    Portfolio
+                </a> | © {% now "Y" %} Comrade Corner
+            </p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Theme Toggle Functionality
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const body = document.body;
+
+        // Check for saved theme preference or default to dark
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        body.classList.add(savedTheme === 'light' ? 'light-theme' : 'dark-theme');
+        updateThemeIcon(savedTheme);
+
+        themeToggle.addEventListener('click', () => {
+            if (body.classList.contains('light-theme')) {
+                body.classList.remove('light-theme');
+                body.classList.add('dark-theme');
+                localStorage.setItem('theme', 'dark');
+                updateThemeIcon('dark');
+            } else {
+                body.classList.remove('dark-theme');
+                body.classList.add('light-theme');
+                localStorage.setItem('theme', 'light');
+                updateThemeIcon('light');
+            }
+        });
+
+        function updateThemeIcon(theme) {
+            themeIcon.textContent = theme === 'light' ? '🌙' : '☀️';
+        }
+
+        // Close mobile menu when clicking a link
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const navbarCollapse = document.querySelector('.navbar-collapse');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth < 992) {
+                        const bsCollapse = new bootstrap.Collapse(navbarCollapse, {
+                            toggle: false
+                        });
+                        bsCollapse.hide();
+                    }
+                });
+            });
+
+            // Auto-focus on course input
+            const courseInput = document.getElementById('course');
+            if (courseInput) {
+                courseInput.focus();
+            }
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                // Ctrl + F to focus on course filter
+                if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+                    e.preventDefault();
+                    if (courseInput) {
+                        courseInput.focus();
+                    }
+                }
+                
+                // T to toggle theme
+                if (e.key === 't' && !e.ctrlKey && !e.metaKey) {
+                    e.preventDefault();
+                    themeToggle.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

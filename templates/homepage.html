@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* ===== RESET & BASE ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --secondary: #8b5cf6;
+      --accent: #ec4899;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      
+      /* Dark theme colors - DEFAULT */
+      --dark-bg: #0a0a0a;
+      --darker-bg: #050505;
+      --dark-card: #111111;
+      --darker-card: #0d0d0d;
+      --dark-border: rgba(255, 255, 255, 0.15);
+      --light-border: rgba(255, 255, 255, 0.25);
+      
+      /* Optimized text colors for dark theme */
+      --text-primary: #ffffff;
+      --text-secondary: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-bright: #f1f5f9;
+      
+      /* Light theme colors - Only for toggle */
+      --light-bg: #f8fafc;
+      --light-card: #ffffff;
+      --light-border: #e2e8f0;
+      --light-text: #1e293b;
+      --light-muted: #64748b;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, var(--darker-bg) 0%, var(--dark-bg) 100%);
+      min-height: 100vh;
+      color: var(--text-primary);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    .container {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--dark-bg);
+    }
+
+    /* ===== GLASS EFFECT UTILITIES ===== */
+    .glass {
+      background: rgba(17, 17, 17, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--light-border);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(10, 10, 10, 0.98);
+      border-bottom: 1px solid var(--dark-border);
+      backdrop-filter: blur(10px);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: var(--text-primary);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .logo-text {
+      font-weight: 700;
+      font-size: 1.5rem;
+      background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      letter-spacing: -0.5px;
+    }
+
+    .theme-toggle {
+      background: rgba(30, 30, 30, 0.9);
+      border: 1px solid var(--light-border);
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-primary);
+      font-size: 1.2rem;
+      transition: all 0.3s ease;
+    }
+
+    .theme-toggle:hover {
+      background: rgba(50, 50, 50, 0.9);
+      transform: rotate(30deg) scale(1.05);
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+    }
+
+    /* ===== MAIN DASHBOARD ===== */
+    .dashboard {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      padding: 2rem;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    @media (min-width: 1024px) {
+      .dashboard {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* ===== SECTION TITLES ===== */
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+      grid-column: 1 / -1;
+    }
+
+    .section-subtitle {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+      grid-column: 1 / -1;
+    }
+
+    /* ===== QUICK ACTIONS ===== */
+    .quick-actions {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .main-action {
+      padding: 2.5rem 2rem;
+      border-radius: 20px;
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      background: rgba(23, 23, 23, 0.9);
+      border: 1px solid var(--dark-border);
+      min-height: 200px;
+    }
+
+    .main-action::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, 
+        rgba(99, 102, 241, 0.15), 
+        rgba(139, 92, 246, 0.15));
+      opacity: 0;
+      z-index: 1;
+      transition: opacity 0.4s ease;
+    }
+
+    .main-action::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, 
+        rgba(255, 255, 255, 0.1) 0%, 
+        transparent 50%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .main-action:hover {
+      transform: translateY(-6px) scale(1.02);
+      border-color: var(--primary);
+      box-shadow: 
+        0 20px 40px rgba(0, 0, 0, 0.4),
+        0 0 0 1px rgba(99, 102, 241, 0.4),
+        inset 0 0 60px rgba(99, 102, 241, 0.1);
+      background: rgba(28, 28, 28, 0.95);
+    }
+
+    .main-action:hover::before {
+      opacity: 1;
+    }
+
+    .main-action:hover::after {
+      opacity: 1;
+    }
+
+    .main-action > * {
+      position: relative;
+      z-index: 2;
+    }
+
+    .action-icon {
+      font-size: 3rem;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+    }
+
+    .action-title {
+      color: var(--text-primary);
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.5px;
+    }
+
+    .action-subtitle {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      line-height: 1.4;
+      max-width: 200px;
+      margin: 0 auto;
+    }
+
+    /* ===== APPS GRID ===== */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 1.25rem;
+      grid-column: 1 / -1;
+    }
+
+    .app-card {
+      background: rgba(23, 23, 23, 0.9);
+      border-radius: 18px;
+      padding: 1.75rem 1rem;
+      text-decoration: none;
+      color: var(--text-primary);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      border: 1px solid var(--dark-border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      min-height: 160px;
+    }
+
+    .app-card:hover {
+      transform: translateY(-8px) scale(1.05);
+      box-shadow: 
+        0 20px 40px rgba(0, 0, 0, 0.4),
+        0 0 0 1px rgba(99, 102, 241, 0.3);
+      border-color: var(--light-border);
+      background: rgba(33, 33, 33, 0.95);
+    }
+
+    .app-icon {
+      width: 56px;
+      height: 56px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      color: var(--text-primary);
+      margin-bottom: 1.25rem;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    .app-card:hover .app-icon {
+      transform: scale(1.15) rotate(8deg);
+      border-color: rgba(255, 255, 255, 0.4);
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .app-name {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 0.5rem;
+      color: var(--text-primary);
+      letter-spacing: -0.3px;
+    }
+
+    .app-category {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* ===== CATEGORIES ===== */
+    .categories {
+      grid-column: 1 / -1;
+    }
+
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .category-btn {
+      background: rgba(23, 23, 23, 0.9);
+      border: 1px solid var(--dark-border);
+      padding: 1.25rem;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      color: var(--text-primary);
+      min-height: 100px;
+    }
+
+    .category-btn:hover {
+      background: rgba(33, 33, 33, 0.95);
+      transform: translateY(-4px) scale(1.05);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+      border-color: var(--light-border);
+    }
+
+    .category-btn.active {
+      background: rgba(99, 102, 241, 0.15);
+      border-color: var(--primary);
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.2);
+    }
+
+    .category-btn i {
+      font-size: 1.75rem;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .category-btn span {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* ===== SEARCH & FILTER ===== */
+    .search-container {
+      grid-column: 1 / -1;
+      position: relative;
+      max-width: 800px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 1.25rem 1.25rem 1.25rem 3.5rem;
+      border: 1px solid var(--dark-border);
+      border-radius: 16px;
+      background: rgba(23, 23, 23, 0.9);
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      transition: all 0.3s ease;
+      font-weight: 500;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 
+        0 0 0 3px rgba(99, 102, 241, 0.15),
+        0 8px 24px rgba(0, 0, 0, 0.3);
+      background: rgba(33, 33, 33, 0.95);
+      transform: translateY(-2px);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 1.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 1.2rem;
+    }
+
+    /* ===== RECENT ACTIVITY ===== */
+    .recent-activity {
+      background: rgba(23, 23, 23, 0.9);
+      border-radius: 24px;
+      padding: 2rem;
+      grid-column: 1 / -1;
+      border: 1px solid var(--dark-border);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .recent-activity h3 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.5px;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      padding: 1.25rem;
+      border-bottom: 1px solid var(--dark-border);
+      transition: all 0.3s ease;
+    }
+
+    .activity-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      transform: translateX(4px);
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .activity-icon {
+      width: 48px;
+      height: 48px;
+      background: rgba(30, 30, 30, 0.9);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      border: 1px solid var(--dark-border);
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .activity-content {
+      flex: 1;
+    }
+
+    .activity-title {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--text-primary);
+      font-size: 1rem;
+    }
+
+    .activity-time {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      padding: 2rem;
+      text-align: center;
+      color: var(--text-primary);
+      background: rgba(10, 10, 10, 0.98);
+      border-top: 1px solid var(--dark-border);
+      margin-top: auto;
+      backdrop-filter: blur(10px);
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 2.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-link {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      position: relative;
+      padding: 0.5rem 0;
+    }
+
+    .footer-link:hover {
+      color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .footer-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--primary);
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+
+    .footer-link:hover::after {
+      transform: scaleX(1);
+    }
+
+    .copyright {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .header {
+        padding: 1rem;
+      }
+      
+      .dashboard {
+        padding: 1.5rem;
+        gap: 1.5rem;
+      }
+      
+      .quick-actions {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      
+      .main-action {
+        padding: 2rem 1.5rem;
+        min-height: 180px;
+      }
+      
+      .apps-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 1rem;
+      }
+      
+      .app-card {
+        padding: 1.5rem 1rem;
+        min-height: 150px;
+      }
+      
+      .categories-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+      }
+      
+      .search-input {
+        padding: 1rem 1rem 1rem 3rem;
+        font-size: 1rem;
+      }
+      
+      .footer-links {
+        gap: 1.5rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .apps-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .logo-text {
+        font-size: 1.2rem;
+      }
+      
+      .main-action {
+        min-height: 160px;
+      }
+      
+      .action-icon {
+        font-size: 2.5rem;
+      }
+      
+      .action-title {
+        font-size: 1.2rem;
+      }
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes float {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .fade-in {
+      animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .delay-4 { animation-delay: 0.4s; }
+    .delay-5 { animation-delay: 0.5s; }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar {
+      width: 12px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(23, 23, 23, 0.9);
+      border-radius: 10px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 10px;
+      border: 3px solid var(--dark-bg);
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(135deg, var(--primary-dark), var(--secondary));
+    }
+
+    /* ===== SELECTION ===== */
+    ::selection {
+      background: rgba(99, 102, 241, 0.4);
+      color: var(--text-primary);
+      text-shadow: none;
+    }
+
+    /* ===== FOCUS STATES ===== */
+    *:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    *:focus:not(.focus-visible) {
+      outline: none;
+    }
+
+    /* ===== LOADING ANIMATION ===== */
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.5;
+      }
+    }
+
+    .loading {
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  </style>
+</head>
+<body class="dark-theme">
+  <div class="container">
+    <!-- Header -->
+    <header class="header glass">
+      <a href="{% url 'portal' %}" class="logo">
+        <div class="logo-icon">
+          <i class="fas fa-university"></i>
+        </div>
+        <span class="logo-text">Portal Dashboard</span>
+      </a>
+      
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <i class="fas fa-sun"></i>
+      </button>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard">
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <a href="{% url 'portal' %}" class="main-action fade-in">
+          <div class="action-icon">
+            <i class="fas fa-satellite-dish"></i>
+          </div>
+          <div class="action-title">Main Portal</div>
+          <div class="action-subtitle">Access all portal features and tools</div>
+        </a>
+        
+        <a href="{% url 'chat-board' %}" class="main-action fade-in delay-1">
+          <div class="action-icon">
+            <i class="fas fa-comments"></i>
+          </div>
+          <div class="action-title">Live Chat</div>
+          <div class="action-subtitle">Real-time campus communication</div>
+        </a>
+        
+        <a href="{% url 'confession-board' %}" class="main-action fade-in delay-2">
+          <div class="action-icon">
+            <i class="fas fa-user-secret"></i>
+          </div>
+          <div class="action-title">Confessions</div>
+          <div class="action-subtitle">Share anonymously with campus</div>
+        </a>
+      </div>
+
+      <!-- Search -->
+      <div class="search-container fade-in delay-3">
+        <div class="search-icon">
+          <i class="fas fa-search"></i>
+        </div>
+        <input type="text" class="search-input" placeholder="Search apps, features, and tools..." autocomplete="off">
+      </div>
+
+      <!-- Apps Grid -->
+      <div class="apps-grid">
+        <!-- Academic -->
+        <a href="{% url 'new_timetable' %}" class="app-card fade-in">
+          <div class="app-icon">
+            <i class="fas fa-calendar-alt"></i>
+          </div>
+          <div class="app-name">Timetable</div>
+          <div class="app-category">Academic</div>
+        </a>
+        
+        <a href="{% url 'exam_timetable' %}" class="app-card fade-in delay-1">
+          <div class="app-icon">
+            <i class="fas fa-file-alt"></i>
+          </div>
+          <div class="app-name">Exams</div>
+          <div class="app-category">Academic</div>
+        </a>
+        
+        <a href="{% url 'index' %}" class="app-card fade-in delay-2">
+          <div class="app-icon">
+            <i class="fas fa-thumbtack"></i>
+          </div>
+          <div class="app-name">Fixed/Bounced</div>
+          <div class="app-category">Academic</div>
+        </a>
+        
+        <!-- Campus Services -->
+        <a href="{% url 'food_list_user' %}" class="app-card fade-in delay-3">
+          <div class="app-icon">
+            <i class="fas fa-utensils"></i>
+          </div>
+          <div class="app-name">Mess</div>
+          <div class="app-category">Services</div>
+        </a>
+        
+        <a href="{% url 'hostels_main' %}" class="app-card fade-in delay-4">
+          <div class="app-icon">
+            <i class="fas fa-bed"></i>
+          </div>
+          <div class="app-name">Hostels</div>
+          <div class="app-category">Services</div>
+        </a>
+        
+        <!-- Media & Entertainment -->
+        <a href="https://newshubke.pythonanywhere.com/" class="app-card fade-in">
+          <div class="app-icon">
+            <i class="fas fa-newspaper"></i>
+          </div>
+          <div class="app-name">News</div>
+          <div class="app-category">Media</div>
+        </a>
+        
+        <a href="{% url 'displayer-board' 'reels' %}" class="app-card fade-in delay-1">
+          <div class="app-icon">
+            <i class="fas fa-film"></i>
+          </div>
+          <div class="app-name">Reels</div>
+          <div class="app-category">Media</div>
+        </a>
+        
+        <a href="{% url 'displayer-board' 'music' %}" class="app-card fade-in delay-2">
+          <div class="app-icon">
+            <i class="fas fa-music"></i>
+          </div>
+          <div class="app-name">Music</div>
+          <div class="app-category">Media</div>
+        </a>
+        
+        <!-- Communication -->
+        <a href="{% url 'displayer-board' 'memos' %}" class="app-card fade-in delay-3">
+          <div class="app-icon">
+            <i class="fas fa-bullhorn"></i>
+          </div>
+          <div class="app-name">Memos</div>
+          <div class="app-category">Communication</div>
+        </a>
+        
+        <!-- Social -->
+        <a href="{% url 'religion_home' %}" class="app-card fade-in delay-4">
+          <div class="app-icon">
+            <i class="fas fa-pray"></i>
+          </div>
+          <div class="app-name">Religion</div>
+          <div class="app-category">Social</div>
+        </a>
+        
+        <a href="{% url  'politics_platform' %}" class="app-card fade-in">
+          <div class="app-icon">
+            <i class="fas fa-landmark"></i>
+          </div>
+          <div class="app-name">Politics</div>
+          <div class="app-category">Social</div>
+        </a>
+        <a href="{% url 'marketplace_home' %}" class="app-card fade-in delay-4">
+          <div class="app-icon">
+            <i class="fas fa-store"></i>
+
+          </div>
+          <div class="app-name">Second hand</div>
+          <div class="app-category">marketplace</div>
+        </a>
+        <!-- Account -->
+        <a href="{% url 'logout' %}" class="app-card fade-in delay-1">
+          <div class="app-icon">
+            <i class="fas fa-sign-in-alt"></i>
+          </div>
+          <div class="app-name">Account</div>
+          <div class="app-category">Settings</div>
+        </a>
+      </div>
+
+      <!-- Categories -->
+      <div class="categories fade-in delay-2">
+        <h3 class="section-title">Browse by Category</h3>
+        <div class="categories-grid">
+          <button class="category-btn active" data-category="all">
+            <i class="fas fa-th-large"></i>
+            <span>All Apps</span>
+          </button>
+          
+          <button class="category-btn" data-category="academic">
+            <i class="fas fa-graduation-cap"></i>
+            <span>Academic</span>
+          </button>
+          
+          <button class="category-btn" data-category="services">
+            <i class="fas fa-concierge-bell"></i>
+            <span>Services</span>
+          </button>
+          
+          <button class="category-btn" data-category="media">
+            <i class="fas fa-photo-video"></i>
+            <span>Media</span>
+          </button>
+          
+          <button class="category-btn" data-category="social">
+            <i class="fas fa-users"></i>
+            <span>Social</span>
+          </button>
+          
+          <button class="category-btn" data-category="communication">
+            <i class="fas fa-comments"></i>
+            <span>Communication</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="recent-activity fade-in delay-3">
+        <h3>Recent Activity</h3>
+        <div class="activity-list">
+          <div class="activity-item">
+            <div class="activity-icon">
+              <i class="fas fa-calendar-check"></i>
+            </div>
+            <div class="activity-content">
+              <div class="activity-title">Timetable Updated for Next Semester</div>
+              <div class="activity-time">Just now</div>
+            </div>
+          </div>
+          
+          <div class="activity-item">
+            <div class="activity-icon">
+              <i class="fas fa-utensils"></i>
+            </div>
+            <div class="activity-content">
+              <div class="activity-title">New Weekly Menu Available</div>
+              <div class="activity-time">5 minutes ago</div>
+            </div>
+          </div>
+          
+          <div class="activity-item">
+            <div class="activity-icon">
+              <i class="fas fa-comment"></i>
+            </div>
+            <div class="activity-content">
+              <div class="activity-title">New Confession Posted</div>
+              <div class="activity-time">10 minutes ago</div>
+            </div>
+          </div>
+          
+          <div class="activity-item">
+            <div class="activity-icon">
+              <i class="fas fa-newspaper"></i>
+            </div>
+            <div class="activity-content">
+              <div class="activity-title">Campus News Updated</div>
+              <div class="activity-time">1 hour ago</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-links">
+        <a href="{% url 'portal' %}" class="footer-link">Main Portal</a>
+        <a href="https://dravis55.pythonanywhere.com" target="_blank" rel="noopener noreferrer" class="footer-link">Developer</a>
+        <a href="#" class="footer-link">Help Center</a>
+        <a href="#" class="footer-link">Privacy Policy</a>
+        <a href="#" class="footer-link">Terms of Service</a>
+      </div>
+      <div class="copyright">
+        © dravtecio Portal Dashboard | Designed with ❤️ by DravTech
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // DOM Elements
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = themeToggle.querySelector('i');
+    const searchInput = document.querySelector('.search-input');
+    const appCards = document.querySelectorAll('.app-card');
+    const categoryButtons = document.querySelectorAll('.category-btn');
+    
+    // Set default dark theme
+    document.body.classList.add('dark-theme');
+    localStorage.setItem('theme', 'dark');
+    themeIcon.classList.remove('fa-moon');
+    themeIcon.classList.add('fa-sun');
+
+    // Theme Toggle Functionality
+    themeToggle.addEventListener('click', () => {
+      const isDark = document.body.classList.contains('dark-theme');
+      
+      if (isDark) {
+        document.body.classList.remove('dark-theme');
+        document.body.classList.add('light-theme');
+        themeIcon.classList.remove('fa-sun');
+        themeIcon.classList.add('fa-moon');
+        localStorage.setItem('theme', 'light');
+      } else {
+        document.body.classList.remove('light-theme');
+        document.body.classList.add('dark-theme');
+        themeIcon.classList.remove('fa-moon');
+        themeIcon.classList.add('fa-sun');
+        localStorage.setItem('theme', 'dark');
+      }
+    });
+
+    // Load saved theme (dark is default)
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') {
+      document.body.classList.remove('dark-theme');
+      document.body.classList.add('light-theme');
+      themeIcon.classList.remove('fa-sun');
+      themeIcon.classList.add('fa-moon');
+    }
+
+    // Search functionality with debounce
+    let searchTimeout;
+    searchInput.addEventListener('input', (e) => {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        const searchTerm = e.target.value.toLowerCase().trim();
+        
+        appCards.forEach(card => {
+          const name = card.querySelector('.app-name').textContent.toLowerCase();
+          const category = card.querySelector('.app-category').textContent.toLowerCase();
+          
+          if (searchTerm === '' || name.includes(searchTerm) || category.includes(searchTerm)) {
+            card.style.display = 'flex';
+            setTimeout(() => {
+              card.style.opacity = '1';
+              card.style.transform = 'translateY(0)';
+            }, 50);
+          } else {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            setTimeout(() => {
+              card.style.display = 'none';
+            }, 300);
+          }
+        });
+      }, 300);
+    });
+
+    // Category filtering
+    categoryButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        const category = button.getAttribute('data-category');
+        
+        // Update active button styles
+        categoryButtons.forEach(btn => {
+          btn.classList.remove('active');
+          btn.style.background = '';
+          btn.style.borderColor = '';
+        });
+        button.classList.add('active');
+        
+        // Filter cards
+        appCards.forEach(card => {
+          const cardCategory = card.querySelector('.app-category').textContent.toLowerCase();
+          
+          if (category === 'all' || cardCategory.includes(category)) {
+            card.style.display = 'flex';
+            setTimeout(() => {
+              card.style.opacity = '1';
+              card.style.transform = 'translateY(0)';
+            }, 50);
+          } else {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            setTimeout(() => {
+              card.style.display = 'none';
+            }, 300);
+          }
+        });
+      });
+    });
+
+    // Enhanced hover effects for app cards
+    appCards.forEach(card => {
+      card.addEventListener('mouseenter', () => {
+        const icon = card.querySelector('.app-icon');
+        icon.style.transform = 'scale(1.15) rotate(8deg)';
+        icon.style.borderColor = 'rgba(255, 255, 255, 0.4)';
+        icon.style.boxShadow = '0 6px 20px rgba(99, 102, 241, 0.4)';
+      });
+      
+      card.addEventListener('mouseleave', () => {
+        const icon = card.querySelector('.app-icon');
+        icon.style.transform = 'scale(1) rotate(0)';
+        icon.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+        icon.style.boxShadow = '0 4px 12px rgba(99, 102, 241, 0.3)';
+      });
+    });
+
+    // Ripple effect for buttons
+    function createRipple(e) {
+      const button = e.currentTarget;
+      
+      // Don't add ripple to external links
+      if (button.tagName === 'A' && button.getAttribute('href') && 
+          (button.getAttribute('href').startsWith('http') || button.getAttribute('href').startsWith('https'))) {
+        return;
+      }
+      
+      const circle = document.createElement('span');
+      const diameter = Math.max(button.clientWidth, button.clientHeight);
+      const radius = diameter / 2;
+      
+      circle.style.width = circle.style.height = `${diameter}px`;
+      circle.style.left = `${e.clientX - button.getBoundingClientRect().left - radius}px`;
+      circle.style.top = `${e.clientY - button.getBoundingClientRect().top - radius}px`;
+      circle.classList.add('ripple');
+      
+      const ripple = button.getElementsByClassName('ripple')[0];
+      if (ripple) {
+        ripple.remove();
+      }
+      
+      button.appendChild(circle);
+    }
+
+    // Add ripple to all interactive elements
+    document.querySelectorAll('a, button').forEach(element => {
+      element.addEventListener('click', createRipple);
+    });
+
+    // Add ripple animation styles
+    const rippleStyle = document.createElement('style');
+    rippleStyle.textContent = `
+      .ripple {
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.6);
+        transform: scale(0);
+        animation: ripple-animation 0.6s linear;
+        pointer-events: none;
+      }
+      
+      @keyframes ripple-animation {
+        to {
+          transform: scale(4);
+          opacity: 0;
+        }
+      }
+    `;
+    document.head.appendChild(rippleStyle);
+
+    // Intersection Observer for animations
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '0';
+          entry.target.style.transform = 'translateY(30px)';
+          entry.target.style.animation = 'fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards';
+        }
+      });
+    }, observerOptions);
+
+    // Observe elements for animation
+    document.querySelectorAll('.app-card, .main-action, .recent-activity, .categories, .search-container').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(30px)';
+      observer.observe(el);
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      // Focus search with Ctrl+K or /
+      if ((e.ctrlKey && e.key === 'k') || e.key === '/') {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+      }
+      
+      // Clear search with Escape
+      if (e.key === 'Escape') {
+        searchInput.blur();
+        if (searchInput.value) {
+          searchInput.value = '';
+          appCards.forEach(card => {
+            card.style.display = 'flex';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+          });
+        }
+      }
+      
+      // Category navigation with numbers 1-6
+      if (e.key >= '1' && e.key <= '6' && categoryButtons.length >= (e.key - '0')) {
+        e.preventDefault();
+        const index = parseInt(e.key) - 1;
+        if (categoryButtons[index]) {
+          categoryButtons[index].click();
+          categoryButtons[index].focus();
+        }
+      }
+    });
+
+    // Add search input hint
+    searchInput.addEventListener('focus', () => {
+      searchInput.parentElement.style.boxShadow = '0 0 0 2px rgba(99, 102, 241, 0.3)';
+    });
+    
+    searchInput.addEventListener('blur', () => {
+      searchInput.parentElement.style.boxShadow = '';
+    });
+
+    // Initialize with "All Apps" active
+    if (categoryButtons.length > 0) {
+      const allButton = document.querySelector('.category-btn[data-category="all"]');
+      if (allButton) {
+        allButton.click();
+      }
+    }
+
+    // Add loading animation for better UX
+    window.addEventListener('load', () => {
+      document.body.style.opacity = '0';
+      document.body.style.transition = 'opacity 0.5s ease';
+      
+      setTimeout(() => {
+        document.body.style.opacity = '1';
+      }, 100);
+    });
+
+    // Add tooltip for keyboard shortcuts
+    searchInput.title = "Press Ctrl+K or / to focus search";
+  </script>
+
+  <style>
+    /* Light theme overrides */
+    body.light-theme {
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      color: var(--light-text);
+    }
+
+    body.light-theme .container {
+      background: var(--light-bg);
+    }
+
+    body.light-theme .header {
+      background: rgba(255, 255, 255, 0.98);
+      border-bottom-color: var(--light-border);
+    }
+
+    body.light-theme .logo-text {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+
+    body.light-theme .app-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: var(--light-border);
+      color: var(--light-text);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    body.light-theme .app-card:hover {
+      background: white;
+      border-color: var(--primary);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    body.light-theme .app-category {
+      background: rgba(99, 102, 241, 0.1);
+      border-color: rgba(99, 102, 241, 0.2);
+      color: var(--primary);
+    }
+
+    body.light-theme .main-action {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: var(--light-border);
+      color: var(--light-text);
+    }
+
+    body.light-theme .main-action:hover {
+      background: white;
+      border-color: var(--primary);
+    }
+
+    body.light-theme .action-title {
+      color: var(--light-text);
+    }
+
+    body.light-theme .action-subtitle {
+      color: var(--light-muted);
+    }
+
+    body.light-theme .category-btn {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: var(--light-border);
+      color: var(--light-text);
+    }
+
+    body.light-theme .category-btn:hover {
+      background: white;
+      border-color: var(--primary);
+    }
+
+    body.light-theme .category-btn.active {
+      background: rgba(99, 102, 241, 0.15);
+      border-color: var(--primary);
+    }
+
+    body.light-theme .category-btn span {
+      color: var(--light-text);
+    }
+
+    body.light-theme .recent-activity {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: var(--light-border);
+      color: var(--light-text);
+    }
+
+    body.light-theme .activity-item {
+      border-bottom-color: var(--light-border);
+    }
+
+    body.light-theme .activity-title {
+      color: var(--light-text);
+    }
+
+    body.light-theme .activity-time {
+      color: var(--light-muted);
+    }
+
+    body.light-theme .search-input {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: var(--light-border);
+      color: var(--light-text);
+    }
+
+    body.light-theme .search-input:focus {
+      background: white;
+    }
+
+    body.light-theme .search-input::placeholder {
+      color: var(--light-muted);
+    }
+
+    body.light-theme .footer {
+      background: rgba(255, 255, 255, 0.98);
+      border-top-color: var(--light-border);
+      color: var(--light-text);
+    }
+
+    body.light-theme .footer-link {
+      color: var(--light-muted);
+    }
+
+    body.light-theme .footer-link:hover {
+      color: var(--primary);
+    }
+
+    body.light-theme .copyright {
+      color: var(--light-muted);
+    }
+
+    body.light-theme ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    body.light-theme ::-webkit-scrollbar-thumb {
+      border: 3px solid var(--light-bg);
+    }
+  </style>
+</body>
+</html>

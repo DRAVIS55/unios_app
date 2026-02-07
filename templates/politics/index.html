@@ -1,0 +1,2461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Political Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #1e88e5;
+            --light-blue: #e3f2fd;
+            --dark-blue: #1565c0;
+            --accent-blue: #42a5f5;
+            --white: #ffffff;
+            --gray-light: #f8f9fa;
+            --gray-medium: #e9ecef;
+            --gray-dark: #6c757d;
+            --sidebar-width: 280px;
+            --header-height: 70px;
+            --bottom-nav-height: 70px;
+            --bg-primary: #f5f7fa;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #e3f2fd;
+            --text-primary: #333333;
+            --text-secondary: #666666;
+            --border-color: #dddddd;
+            --card-bg: #ffffff;
+            --sidebar-bg: #f8f9fa;
+            --nav-bg: #1e88e5;
+        }
+        
+        /* Dark theme variables */
+        .dark-theme {
+            --primary-blue: #2196f3;
+            --light-blue: #0d47a1;
+            --dark-blue: #0a3570;
+            --accent-blue: #42a5f5;
+            --white: #121212;
+            --gray-light: #2d2d2d;
+            --gray-medium: #3d3d3d;
+            --gray-dark: #cccccc;
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2d2d2d;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --border-color: #444444;
+            --card-bg: #252525;
+            --sidebar-bg: #1a1a1a;
+            --nav-bg: #0d47a1;
+        }
+        
+        body {
+            background: var(--bg-primary);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-bottom: var(--bottom-nav-height);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+        
+        /* Main Layout */
+        .app-container {
+            display: flex;
+            min-height: calc(100vh - var(--header-height));
+            margin-top: var(--header-height);
+        }
+        
+        /* Left Sidebar for Desktop */
+        .desktop-sidebar {
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            padding: 25px 20px;
+            height: calc(100vh - var(--header-height));
+            position: fixed;
+            left: 0;
+            top: var(--header-height);
+            overflow-y: auto;
+            z-index: 900;
+            border-right: 1px solid var(--border-color);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        
+        /* Main Content Area */
+        .main-content-area {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 25px;
+            min-height: calc(100vh - var(--header-height));
+            transition: all 0.3s ease;
+        }
+        
+        /* Top Navigation */
+        .navbar {
+            background: linear-gradient(90deg, var(--nav-bg), var(--dark-blue));
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            height: var(--header-height);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            position: relative;
+            padding-left: 40px;
+        }
+        
+        .logo::before {
+            content: '>>>';
+            position: absolute;
+            left: 0;
+            color: var(--primary-blue);
+            animation: blink 1s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* Theme Toggle Button */
+        .theme-toggle-btn {
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-left: 15px;
+        }
+        
+        .theme-toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(30deg);
+        }
+        
+        .theme-toggle-btn .fa-sun {
+            display: none;
+        }
+        
+        .dark-theme .theme-toggle-btn .fa-moon {
+            display: none;
+        }
+        
+        .dark-theme .theme-toggle-btn .fa-sun {
+            display: inline-block;
+        }
+        
+        /* Sidebar Toggle for Mobile */
+        .sidebar-toggle-btn {
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-right: 15px;
+        }
+        
+        .sidebar-toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Main Content Container */
+        .main-container {
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            min-height: calc(100vh - var(--header-height) - 50px);
+            width: 100%;
+            border: 1px solid var(--border-color);
+            padding: 25px;
+        }
+        
+        /* Bottom Navigation for Mobile */
+        .mobile-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            display: none;
+            height: var(--bottom-nav-height);
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .mobile-nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 12px 5px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+        
+        .mobile-nav-item.active {
+            color: var(--primary-blue);
+            background: rgba(30, 136, 229, 0.1);
+        }
+        
+        .mobile-nav-item:hover {
+            color: var(--primary-blue);
+            background: rgba(30, 136, 229, 0.05);
+        }
+        
+        /* Navigation Pills */
+        .nav-pills .nav-link {
+            color: var(--text-primary);
+            font-weight: 500;
+            padding: 12px 20px;
+            margin: 5px 0;
+            border-radius: 10px;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+        
+        .nav-pills .nav-link.active {
+            background: var(--primary-blue);
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .nav-pills .nav-link:hover:not(.active) {
+            background: rgba(30, 136, 229, 0.1);
+            border-color: var(--border-color);
+        }
+        
+        /* Cards */
+        .card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+            margin-bottom: 20px;
+            height: 100%;
+            background: var(--card-bg);
+            color: var(--text-primary);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .card-header {
+            background: linear-gradient(90deg, var(--bg-tertiary), var(--card-bg));
+            border-bottom: 2px solid var(--primary-blue);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        /* Post Content */
+        .post-content {
+            max-height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .post-content.expanded {
+            max-height: none;
+        }
+        
+        .read-more {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(90deg, transparent, var(--card-bg));
+            padding-left: 30px;
+            color: var(--primary-blue);
+            cursor: pointer;
+            font-weight: 500;
+        }
+        
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(90deg, var(--primary-blue), var(--accent-blue));
+            border: none;
+            border-radius: 8px;
+            padding: 10px 25px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(90deg, var(--dark-blue), var(--primary-blue));
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(30, 136, 229, 0.3);
+        }
+        
+        .btn-success {
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            border: none;
+            border-radius: 8px;
+            padding: 8px 20px;
+        }
+        
+        .support-btn {
+            background: linear-gradient(90deg, #FF9800, #F57C00);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 5px 15px;
+            font-size: 0.9rem;
+        }
+        
+        /* Fundraiser Progress */
+        .fundraiser-progress {
+            height: 10px;
+            border-radius: 5px;
+            background: var(--gray-medium);
+            overflow: hidden;
+        }
+        
+        .fundraiser-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            border-radius: 5px;
+            transition: width 0.5s;
+        }
+        
+        /* Leader Cards */
+        .leader-card {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--bg-tertiary), var(--card-bg));
+            border-radius: 10px;
+            margin: 10px 0;
+            height: 100%;
+            border: 1px solid var(--border-color);
+        }
+        
+        .leader-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary-blue);
+            margin-bottom: 15px;
+        }
+        
+        /* Statistics Cards */
+        .stat-card {
+            background: linear-gradient(135deg, var(--bg-tertiary), var(--card-bg));
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin: 10px 0;
+            border: 1px solid var(--border-color);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-blue);
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        /* Full Screen Modal */
+        .fullscreen-modal .modal-dialog {
+            max-width: 100%;
+            margin: 0;
+            height: 100vh;
+        }
+        
+        .fullscreen-modal .modal-content {
+            height: 100vh;
+            border-radius: 0;
+            background-color: rgba(0, 0, 0, 0.95);
+        }
+        
+        .fullscreen-modal .modal-header {
+            background: transparent;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1;
+        }
+        
+        .fullscreen-modal .modal-body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 0;
+        }
+        
+        .fullscreen-modal .btn-close {
+            filter: invert(1);
+        }
+        
+        /* Modal Styling */
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            background: var(--card-bg);
+            color: var(--text-primary);
+        }
+        
+        .modal-header {
+            background: linear-gradient(90deg, var(--primary-blue), var(--dark-blue));
+            color: white;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        /* Media Elements */
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 100vw;
+            max-height: 100vh;
+            overflow: hidden;
+        }
+        
+        .video-container video {
+            width: 100%;
+            height: auto;
+            max-height: 100vh;
+        }
+        
+        .image-preview {
+            max-width: 100%;
+            min-height: 70vh;
+            object-fit:fill;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        
+        .image-preview-fullscreen {
+            max-width: 100vw;
+            max-height: 100vh;
+            width: auto;
+            height: auto;
+        }
+        
+        /* Filter Tabs */
+        .filter-tabs {
+            overflow-x: auto;
+            white-space: nowrap;
+            padding-bottom: 10px;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .filter-tabs .nav-link {
+            border-radius: 20px;
+            padding: 5px 15px;
+            margin: 0 5px;
+            font-size: 0.9rem;
+            display: inline-block;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+        
+        .filter-tabs .nav-link.active {
+            background: var(--primary-blue);
+            color: white;
+        }
+        
+        /* Loading Spinner */
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--bg-tertiary);
+            border-top: 4px solid var(--primary-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            min-width: 250px;
+            background: var(--card-bg) !important;
+            border: 1px solid var(--border-color) !important;
+            color: var(--text-primary) !important;
+        }
+        
+        /* Form Elements */
+        .form-control, .form-select, .form-check-input {
+            background-color: var(--card-bg);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+        
+        .form-control:focus, .form-select:focus {
+            background-color: var(--card-bg);
+            border-color: var(--primary-blue);
+            color: var(--text-primary);
+            box-shadow: 0 0 0 0.25rem rgba(30, 136, 229, 0.25);
+        }
+        
+        .form-check-input:checked {
+            background-color: var(--primary-blue);
+            border-color: var(--primary-blue);
+        }
+        
+        /* Floating Action Button for Mobile */
+        .fab {
+            position: fixed;
+            bottom: calc(var(--bottom-nav-height) + 20px);
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-blue));
+            color: white;
+            border: none;
+            box-shadow: 0 4px 12px rgba(30, 136, 229, 0.3);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: all 0.3s;
+        }
+        
+        .fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px rgba(30, 136, 229, 0.4);
+        }
+        
+        /* Text Colors */
+        .text-muted {
+            color: var(--text-secondary) !important;
+        }
+        
+        .text-primary {
+            color: var(--primary-blue) !important;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 992px) {
+            .desktop-sidebar {
+                transform: translateX(-100%);
+                width: 300px;
+            }
+            
+            .desktop-sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content-area {
+                margin-left: 0;
+                padding: 15px;
+            }
+            
+            .mobile-bottom-nav {
+                display: flex;
+            }
+            
+            .main-container {
+                padding: 15px;
+                min-height: calc(100vh - var(--header-height) - var(--bottom-nav-height) - 30px);
+            }
+            
+            .sidebar-toggle-btn {
+                display: flex !important;
+            }
+            
+            .fab {
+                display: flex;
+            }
+        }
+        
+        @media (min-width: 993px) {
+            .desktop-sidebar {
+                transform: translateX(0) !important;
+            }
+            
+            .sidebar-toggle-btn {
+                display: none !important;
+            }
+            
+            .fab {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .main-container {
+                border-radius: 10px;
+                padding: 10px;
+            }
+            
+            .logo {
+                font-size: 1.5rem;
+                padding-left: 30px;
+            }
+            
+            .fab {
+                bottom: 80px;
+                right: 15px;
+                width: 50px;
+                height: 50px;
+                font-size: 1.3rem;
+            }
+            
+            .col-lg-6 {
+                padding: 5px;
+            }
+            
+            .card {
+                margin-bottom: 10px;
+            }
+            
+            .modal-dialog {
+                margin: 10px;
+            }
+            
+            .main-content-area {
+                padding: 10px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .main-content-area {
+                padding: 10px;
+            }
+            
+            .stat-card {
+                padding: 15px;
+                margin: 5px 0;
+            }
+            
+            .stat-number {
+                font-size: 1.5rem;
+            }
+            
+            .leader-card {
+                padding: 15px;
+                margin: 5px;
+            }
+            
+            .leader-avatar {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .filter-tabs {
+                display: flex;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+            }
+        }
+        
+        /* Touch-friendly enhancements */
+        @media (hover: none) and (pointer: coarse) {
+            .btn, .nav-link, .mobile-nav-item {
+                min-height: 44px;
+                min-width: 44px;
+            }
+            
+            .fab {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .post-content {
+                -webkit-tap-highlight-color: transparent;
+            }
+        }
+        
+        /* Overlay for sidebar on mobile */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 899;
+        }
+        
+        @media (max-width: 992px) {
+            .sidebar-overlay.open {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body class="light-theme">
+    {% csrf_token %}
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    
+    <!-- Top Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <button class="sidebar-toggle-btn" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <a class="navbar-brand logo" href="#">
+                Campus Pulse
+            </a>
+            
+            <div class="d-flex align-items-center">
+                <!-- Theme Toggle Button -->
+                <button class="theme-toggle-btn" id="themeToggle">
+                    <i class="fas fa-moon"></i>
+                    <i class="fas fa-sun"></i>
+                </button>
+                
+                <div class="dropdown ms-3">
+                    <button class="btn btn-outline-light dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown">
+                        <i class="fas fa-user me-2"></i>
+                        <span id="username">Guest</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#loginModal">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login
+                        </a></li>
+                        <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#registerModal">
+                            <i class="fas fa-user-plus me-2"></i>Register
+                        </a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar Overlay for Mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main App Container -->
+    <div class="app-container">
+        <!-- Desktop Sidebar -->
+        <div class="desktop-sidebar" id="desktopSidebar">
+            <h4 class="mb-4 text-primary">
+                <i class="fas fa-bullhorn me-2"></i>Platform
+            </h4>
+            
+            <ul class="nav nav-pills flex-column mb-4" id="desktopNav">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#" data-type="all">
+                        <i class="fas fa-home me-2"></i>All Posts
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-type="campus">
+                        <i class="fas fa-university me-2"></i>Campus News
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-type="outside">
+                        <i class="fas fa-globe me-2"></i>Outside News
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-type="leaders">
+                        <i class="fas fa-users me-2"></i>Leaders
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#" data-type="fundraisers">
+                        <i class="fas fa-hand-holding-usd me-2"></i>Fundraisers
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'homepage' %}" onclick="window.open('{% url 'homepage' %}', '_self')">
+                        <i class="fas fa-home me-2"></i>Homepage
+                    </a>
+                </li>
+            </ul>
+            
+            <button class="btn btn-primary w-100 mb-4" data-bs-toggle="modal" data-bs-target="#createPostModal">
+                <i class="fas fa-plus-circle me-2"></i>Create Post
+            </button>
+            
+            <!-- Desktop Statistics -->
+            <div class="mt-4">
+                <h5 class="text-primary mb-3">Platform Stats</h5>
+                <div class="stat-card mb-2">
+                    <div class="stat-number" id="totalPosts">0</div>
+                    <div class="stat-label">Total Posts</div>
+                </div>
+                <div class="stat-card mb-2">
+                    <div class="stat-number" id="totalLeaders">0</div>
+                    <div class="stat-label">Leaders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">$<span id="totalFunds">0</span></div>
+                    <div class="stat-label">Funds Raised</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content Area -->
+        <div class="main-content-area">
+            <div class="main-container">
+                <!-- Content Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+                    <h3 class="text-primary mb-2">
+                        <i class="fas fa-newspaper me-2"></i>
+                        <span id="contentTitle">Political Platform</span>
+                    </h3>
+                    
+                    <div class="filter-tabs">
+                        <ul class="nav nav-pills">
+                            <li class="nav-item">
+                                <a class="nav-link active" href="#" onclick="setContentFilter('all')">All</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="setContentFilter('text')">Text</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="setContentFilter('image')">Images</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#" onclick="setContentFilter('video')">Videos</a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- Loading Spinner -->
+                <div class="loading-spinner" id="loadingSpinner">
+                    <div class="spinner"></div>
+                    <p class="mt-2 text-muted">Loading content...</p>
+                </div>
+                
+                <!-- Dynamic Content Area -->
+                <div id="contentArea">
+                    <!-- Content will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button for Mobile -->
+    <button class="fab d-lg-none" data-bs-toggle="modal" data-bs-target="#createPostModal">
+        <i class="fas fa-plus"></i>
+    </button>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav d-lg-none">
+        <a href="#" class="mobile-nav-item active" data-type="all">
+            <i class="fas fa-home fa-lg mb-1"></i><br>
+            <span>All</span>
+        </a>
+        <a href="#" class="mobile-nav-item" data-type="campus">
+            <i class="fas fa-university fa-lg mb-1"></i><br>
+            <span>Campus</span>
+        </a>
+        <a href="#" class="mobile-nav-item" data-type="outside">
+            <i class="fas fa-globe fa-lg mb-1"></i><br>
+            <span>Outside</span>
+        </a>
+        <a href="#" class="mobile-nav-item" data-type="leaders">
+            <i class="fas fa-users fa-lg mb-1"></i><br>
+            <span>Leaders</span>
+        </a>
+        <a href="#" class="mobile-nav-item" data-type="fundraisers">
+            <i class="fas fa-hand-holding-usd fa-lg mb-1"></i><br>
+            <span>Funds</span>
+        </a>
+    </nav>
+
+    <!-- Full Screen Media Modal -->
+    <div class="modal fade fullscreen-modal" id="fullscreenMediaModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-white" id="fullscreenMediaTitle"></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="fullscreenMediaContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Regular Modals -->
+    <!-- Create Post Modal -->
+    <div class="modal fade" id="createPostModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Create New Post</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="postForm" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Title *</label>
+                            <input type="text" class="form-control" id="postTitle" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control" id="postDescription" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Content Type</label>
+                                <select class="form-select" id="postContentType">
+                                    <option value="text">Text</option>
+                                    <option value="image">Image</option>
+                                    <option value="video">Video</option>
+                                    <option value="news">News</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Location</label>
+                                <select class="form-select" id="postLocationType">
+                                    <option value="campus">Campus</option>
+                                    <option value="outside">Outside News</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Political Party (Optional)</label>
+                            <input type="text" class="form-control" id="postParty">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">File Upload</label>
+                            <input type="file" class="form-control" id="postFile" accept="image/*,video/*">
+                            <small class="text-muted">For images and videos only</small>
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="postIsFundraiser">
+                            <label class="form-check-label">This is a fundraiser</label>
+                        </div>
+                        
+                        <div class="mb-3" id="fundraiserFields" style="display: none;">
+                            <label class="form-label">Fundraising Goal ($)</label>
+                            <input type="number" class="form-control" id="postFundraisingGoal" min="0" step="0.01">
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-2"></i>Publish Post
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Login Modal -->
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Login</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="loginForm">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input type="text" class="form-control" id="loginUsername" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" id="loginPassword" required>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">Login</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Register Modal -->
+    <div class="modal fade" id="registerModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Register</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="registerForm">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input type="text" class="form-control" id="registerUsername" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="registerEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" id="registerPassword" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password" class="form-control" id="registerPassword2" required>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">Register</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Media Viewer Modal -->
+    <div class="modal fade" id="mediaModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="mediaModalTitle"></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div id="mediaContent"></div>
+                    <div class="mt-3">
+                        <button class="btn btn-primary" onclick="openFullscreen()">
+                            <i class="fas fa-expand me-2"></i>Full Screen
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Support Modal -->
+    <div class="modal fade" id="supportModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Show Support</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="supportForm">
+                        {% csrf_token %}
+                        <input type="hidden" id="supportType">
+                        <input type="hidden" id="supportId">
+                        <div class="mb-3">
+                            <label class="form-label">Message (Optional)</label>
+                            <textarea class="form-control" id="supportMessage" rows="3"></textarea>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-thumbs-up me-2"></i>Support
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Donate Modal -->
+    <div class="modal fade" id="donateModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Make a Donation</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="donateForm">
+                        {% csrf_token %}
+                        <input type="hidden" id="donatePostId">
+                        <div class="mb-3">
+                            <label class="form-label">Amount ($)</label>
+                            <input type="number" class="form-control" id="donateAmount" min="1" step="0.01" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Message (Optional)</label>
+                            <textarea class="form-control" id="donateMessage" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="donateAnonymous">
+                            <label class="form-check-label">Donate anonymously</label>
+                        </div>
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-donate me-2"></i>Donate Now
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast for Notifications -->
+    <div class="toast align-items-center text-white bg-primary border-0" role="alert" id="notificationToast">
+        <div class="d-flex">
+            <div class="toast-body" id="toastMessage"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let currentUser = null;
+        let currentLocation = 'all';
+        let currentContent = 'all';
+        let currentPage = 1;
+        let currentView = 'posts'; // 'posts' or 'leaders' or 'fundraisers'
+        
+        // API URL base - centralized configuration
+        const API_BASE = '/politics/api';
+        
+        // API endpoints - all in one place for easy maintenance
+        const API_ENDPOINTS = {
+            posts: `${API_BASE}/posts/`,
+            leaders: `${API_BASE}/leaders/`,
+            statistics: `${API_BASE}/statistics/`,
+            login: `${API_BASE}/login/`,
+            register: `${API_BASE}/register/`,
+            logout: `${API_BASE}/logout/`,
+            userInfo: `${API_BASE}/user-info/`,
+            createPost: `${API_BASE}/posts/create/`,
+            support: `${API_BASE}/support/`,
+            donate: `${API_BASE}/donate/`,
+            comments: (postId) => `${API_BASE}/comments/${postId}/`,
+            addComment: (postId) => `${API_BASE}/comments/${postId}/add/`
+        };
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize with default view
+            initializeDefaultView();
+            updateStatistics();
+            checkAuthStatus();
+            
+            // Theme toggle
+            initializeTheme();
+            
+            // Sidebar toggle for mobile
+            initializeSidebar();
+            
+            // Form submissions
+            document.getElementById('postForm').addEventListener('submit', handlePostSubmit);
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('registerForm').addEventListener('submit', handleRegister);
+            document.getElementById('supportForm').addEventListener('submit', handleSupportSubmit);
+            document.getElementById('donateForm').addEventListener('submit', handleDonateSubmit);
+            
+            // Toggle fundraiser fields
+            document.getElementById('postIsFundraiser').addEventListener('change', function() {
+                document.getElementById('fundraiserFields').style.display = 
+                    this.checked ? 'block' : 'none';
+            });
+            
+            // Setup navigation
+            setupNavigation();
+            
+            // Setup mobile navigation
+            setupMobileNavigation();
+            
+            // Handle window resize
+            window.addEventListener('resize', handleResize);
+            
+            // Initialize touch-friendly enhancements
+            initializeTouchSupport();
+        });
+        
+        // Initialize theme
+        function initializeTheme() {
+            const themeToggle = document.getElementById('themeToggle');
+            const savedTheme = localStorage.getItem('theme') || 'light-theme';
+            
+            // Apply saved theme
+            document.body.className = savedTheme;
+            
+            themeToggle.addEventListener('click', () => {
+                if (document.body.classList.contains('light-theme')) {
+                    document.body.classList.replace('light-theme', 'dark-theme');
+                    localStorage.setItem('theme', 'dark-theme');
+                } else {
+                    document.body.classList.replace('dark-theme', 'light-theme');
+                    localStorage.setItem('theme', 'light-theme');
+                }
+            });
+        }
+        
+        // Initialize sidebar
+        function initializeSidebar() {
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const desktopSidebar = document.getElementById('desktopSidebar');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+            
+            sidebarToggle.addEventListener('click', () => {
+                desktopSidebar.classList.toggle('open');
+                sidebarOverlay.classList.toggle('open');
+            });
+            
+            sidebarOverlay.addEventListener('click', () => {
+                desktopSidebar.classList.remove('open');
+                sidebarOverlay.classList.remove('open');
+            });
+            
+            // Close sidebar when clicking a link on mobile
+            document.addEventListener('click', (e) => {
+                if (window.innerWidth <= 992 && 
+                    e.target.closest('#desktopNav .nav-link') &&
+                    desktopSidebar.classList.contains('open')) {
+                    desktopSidebar.classList.remove('open');
+                    sidebarOverlay.classList.remove('open');
+                }
+            });
+        }
+        
+        // Initialize default view
+        function initializeDefaultView() {
+            loadPosts('all', 'all');
+        }
+        
+        // Setup navigation for desktop and mobile
+        function setupNavigation() {
+            // Desktop navigation
+            const desktopLinks = document.querySelectorAll('#desktopNav .nav-link');
+            desktopLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all links
+                    desktopLinks.forEach(l => l.classList.remove('active'));
+                    
+                    // Add active class to clicked link
+                    this.classList.add('active');
+                    
+                    // Handle navigation
+                    handleNavigation(this.getAttribute('data-type'));
+                });
+            });
+        }
+        
+        // Setup mobile bottom navigation
+        function setupMobileNavigation() {
+            const mobileLinks = document.querySelectorAll('.mobile-bottom-nav .mobile-nav-item');
+            mobileLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Update active state
+                    mobileLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Handle navigation
+                    const viewType = this.getAttribute('data-type');
+                    handleNavigation(viewType);
+                });
+            });
+        }
+        
+        // Initialize touch support
+        function initializeTouchSupport() {
+            // Add touch-active class for better touch feedback
+            document.addEventListener('touchstart', function() {}, {passive: true});
+            
+            // Prevent zoom on double tap
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', function(event) {
+                const now = (new Date()).getTime();
+                if (now - lastTouchEnd <= 300) {
+                    event.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, false);
+        }
+        
+        // Handle navigation based on view type
+        function handleNavigation(viewType) {
+            switch(viewType) {
+                case 'all':
+                    currentView = 'posts';
+                    currentLocation = 'all';
+                    loadPosts('all', currentContent);
+                    break;
+                case 'campus':
+                    currentView = 'posts';
+                    currentLocation = 'campus';
+                    loadPosts('campus', currentContent);
+                    break;
+                case 'outside':
+                    currentView = 'posts';
+                    currentLocation = 'outside';
+                    loadPosts('outside', currentContent);
+                    break;
+                case 'leaders':
+                    currentView = 'leaders';
+                    loadLeaders();
+                    break;
+                case 'fundraisers':
+                    currentView = 'fundraisers';
+                    loadFundraisers();
+                    break;
+            }
+        }
+        
+        // Handle window resize
+        function handleResize() {
+            // Update statistics display for mobile
+            if (window.innerWidth < 992) {
+                updateMobileStatistics();
+            }
+        }
+        
+        // Load posts
+        async function loadPosts(locationType, contentType) {
+            currentLocation = locationType;
+            currentContent = contentType;
+            currentPage = 1;
+            currentView = 'posts';
+            
+            showLoading();
+            
+            // Update title based on location type
+            let title = 'All Posts';
+            if (locationType === 'campus') title = 'Campus News';
+            if (locationType === 'outside') title = 'Outside News';
+            document.getElementById('contentTitle').textContent = title;
+            
+            try {
+                const url = `${API_ENDPOINTS.posts}?location_type=${locationType}&content_type=${contentType}&page=${currentPage}`;
+                
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderPosts(data.posts);
+                } else {
+                    showNotification('Error loading posts: ' + (data.error || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                console.error('Error loading posts:', error);
+                showNotification('Network error loading posts. Please try again.', 'error');
+            }
+            
+            hideLoading();
+        }
+        
+        // Render posts
+        function renderPosts(posts) {
+            const contentArea = document.getElementById('contentArea');
+            
+            if (!posts || posts.length === 0) {
+                contentArea.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="fas fa-newspaper fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted">No posts found</h4>
+                        <p class="text-muted">Be the first to create a post!</p>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createPostModal">
+                            Create Post
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '<div class="row">';
+            
+            posts.forEach(post => {
+                const mediaHtml = getMediaHtml(post);
+                const fundraiserHtml = getFundraiserHtml(post);
+                
+                html += `
+                    <div class="col-xl-6 col-lg-12 mb-4">
+                        <div class="card h-100">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <div class="flex-grow-1">
+                                    <strong class="d-block mb-1">${escapeHtml(post.title)}</strong>
+                                    <small class="d-block text-muted">
+                                        <i class="fas fa-user me-1"></i>${escapeHtml(post.user)}
+                                        <i class="fas fa-clock ms-3 me-1"></i>${post.created_at}
+                                    </small>
+                                </div>
+                                <span class="badge bg-primary ms-2">${post.location_type}</span>
+                            </div>
+                            <div class="card-body d-flex flex-column">
+                                ${mediaHtml}
+                                
+                                <div class="post-content mb-3 flex-grow-1">
+                                    <p>${escapeHtml(post.description || '')}</p>
+                                    ${post.description && post.description.length > 200 ? 
+                                        '<span class="read-more" onclick="toggleReadMore(this)">Read more</span>' : ''}
+                                </div>
+                                
+                                ${post.party ? `<p class="text-muted mb-2"><i class="fas fa-flag me-1"></i>${escapeHtml(post.party)}</p>` : ''}
+                                
+                                ${fundraiserHtml}
+                                
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button class="btn btn-sm btn-outline-primary" onclick="viewComments(${post.id})">
+                                            <i class="fas fa-comment me-1"></i>${post.comment_count}
+                                        </button>
+                                        <button class="btn btn-sm support-btn" onclick="showSupportModal('post', ${post.id})">
+                                            <i class="fas fa-thumbs-up me-1"></i>${post.support_count}
+                                        </button>
+                                    </div>
+                                    <div>
+                                        ${post.is_fundraiser ? `
+                                            <button class="btn btn-sm btn-success" onclick="showDonateModal(${post.id}, '${escapeHtml(post.title)}')">
+                                                <i class="fas fa-donate me-1"></i>Donate
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            contentArea.innerHTML = html;
+        }
+        
+        // Get media HTML
+        function getMediaHtml(post) {
+            const mediaUrl = post.file_url || post.get_media_url || '';
+            
+            if (!mediaUrl) return '';
+            
+            if (post.content_type === 'image' || post.is_image || 
+                mediaUrl.match(/\.(jpg|jpeg|png|gif|webp)$/i)) {
+                return `
+                    <div class="mb-3">
+                        <img src="${mediaUrl}" 
+                             class="img-fluid rounded image-preview" 
+                             style="max-height: 200px; cursor: pointer; object-fit: cover; width: 100%;"
+                             onclick="viewMedia('${mediaUrl}', 'image', '${escapeHtml(post.title)}')"
+                             onerror="this.style.display='none'"
+                             loading="lazy">
+                    </div>
+                `;
+            } else if (post.content_type === 'video' || post.is_video ||
+                      mediaUrl.match(/\.(mp4|avi|mov|wmv|webm)$/i)) {
+                return `
+                    <div class="mb-3">
+                        <div style="height: 200px; background: #000; border-radius: 8px; overflow: hidden; cursor: pointer; position: relative;"
+                             onclick="viewMedia('${mediaUrl}', 'video', '${escapeHtml(post.title)}')">
+                            <video style="width: 100%; height: 100%;" preload="metadata" playsinline>
+                                <source src="${mediaUrl}" type="video/mp4">
+                            </video>
+                            <div class="position-absolute top-50 start-50 translate-middle">
+                                <i class="fas fa-play-circle fa-3x text-white"></i>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            return '';
+        }
+        
+        // Get fundraiser HTML
+        function getFundraiserHtml(post) {
+            if (post.is_fundraiser && post.fundraising_goal > 0) {
+                const fundsRaised = parseFloat(post.funds_raised || 0);
+                const goal = parseFloat(post.fundraising_goal);
+                const percentage = goal > 0 ? (fundsRaised / goal) * 100 : 0;
+                
+                return `
+                    <div class="mb-3 p-3 bg-light rounded">
+                        <div class="d-flex justify-content-between mb-2">
+                            <strong><i class="fas fa-hand-holding-usd me-1"></i>Fundraiser</strong>
+                            <span class="text-success">$${fundsRaised.toFixed(2)} / $${goal.toFixed(2)}</span>
+                        </div>
+                        <div class="fundraiser-progress">
+                            <div class="fundraiser-progress-bar" style="width: ${Math.min(percentage, 100)}%"></div>
+                        </div>
+                        <small class="text-muted">${percentage.toFixed(1)}% funded</small>
+                    </div>
+                `;
+            }
+            return '';
+        }
+        
+        // Load leaders
+        async function loadLeaders() {
+            showLoading();
+            currentView = 'leaders';
+            
+            document.getElementById('contentTitle').textContent = 'Leaders';
+            
+            try {
+                const url = API_ENDPOINTS.leaders;
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderLeaders(data.leaders);
+                } else {
+                    showNotification('Error loading leaders', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading leaders:', error);
+                showNotification('Network error loading leaders', 'error');
+            }
+            
+            hideLoading();
+        }
+        
+        // Render leaders
+        function renderLeaders(leaders) {
+            const contentArea = document.getElementById('contentArea');
+            
+            if (!leaders || leaders.length === 0) {
+                contentArea.innerHTML = '<div class="alert alert-info">No leaders found.</div>';
+                return;
+            }
+            
+            let html = '<div class="row">';
+            
+            leaders.forEach(leader => {
+                const avatarUrl = leader.avatar_url || 
+                    `https://ui-avatars.com/api/?name=${encodeURIComponent(leader.name || 'User')}&background=1e88e5&color=fff`;
+                
+                html += `
+                    <div class="col-xl-4 col-lg-6 col-md-6 mb-4">
+                        <div class="leader-card">
+                            <img src="${avatarUrl}" 
+                                 class="leader-avatar" alt="${escapeHtml(leader.name)}"
+                                 onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(escapeHtml(leader.name || 'User'))}&background=1e88e5&color=fff'"
+                                 loading="lazy">
+                            <h5 class="mb-2">${escapeHtml(leader.name)}</h5>
+                            <p class="text-muted mb-2">${escapeHtml(leader.position)}</p>
+                            <p class="small mb-3">${escapeHtml(leader.bio ? leader.bio.substring(0, 100) : '')}${leader.bio && leader.bio.length > 100 ? '...' : ''}</p>
+                            <div class="mt-auto">
+                                <span class="badge bg-warning mb-3">
+                                    <i class="fas fa-thumbs-up me-1"></i>${leader.support_count || 0} Supports
+                                </span>
+                                <button class="btn btn-primary btn-sm w-100" onclick="showSupportModal('leader', ${leader.id})">
+                                    <i class="fas fa-thumbs-up me-1"></i>Support Leader
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            contentArea.innerHTML = html;
+        }
+        
+        // Load fundraisers
+        async function loadFundraisers() {
+            showLoading();
+            currentView = 'fundraisers';
+            
+            document.getElementById('contentTitle').textContent = 'Fundraisers';
+            
+            try {
+                const url = `${API_ENDPOINTS.posts}?is_fundraiser=true`;
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    const fundraisers = data.posts.filter(post => post.is_fundraiser);
+                    
+                    if (fundraisers.length === 0) {
+                        contentArea.innerHTML = `
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                No active fundraisers. Start one by creating a post and marking it as a fundraiser!
+                            </div>
+                        `;
+                    } else {
+                        renderPosts(fundraisers);
+                    }
+                } else {
+                    showNotification('Error loading fundraisers', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading fundraisers:', error);
+                showNotification('Network error loading fundraisers', 'error');
+            }
+            
+            hideLoading();
+        }
+        
+        // Handle post submission
+        async function handlePostSubmit(e) {
+            e.preventDefault();
+            
+            if (!await checkAuthAndShowModal()) {
+                return;
+            }
+            
+            const title = document.getElementById('postTitle').value;
+            const description = document.getElementById('postDescription').value;
+            const party = document.getElementById('postParty').value;
+            const contentType = document.getElementById('postContentType').value;
+            const locationType = document.getElementById('postLocationType').value;
+            const isFundraiser = document.getElementById('postIsFundraiser').checked;
+            const fundraisingGoal = isFundraiser ? document.getElementById('postFundraisingGoal').value : '0';
+            const fileInput = document.getElementById('postFile');
+            
+            // Validate required fields
+            if (!title.trim()) {
+                showNotification('Title is required', 'error');
+                return;
+            }
+            
+            // Create FormData
+            const formData = new FormData();
+            formData.append('title', title);
+            formData.append('description', description);
+            formData.append('party', party);
+            formData.append('content_type', contentType);
+            formData.append('location_type', locationType);
+            formData.append('is_fundraiser', isFundraiser.toString());
+            
+            if (isFundraiser && fundraisingGoal) {
+                formData.append('fundraising_goal', parseFloat(fundraisingGoal));
+            }
+            
+            if (fileInput.files[0]) {
+                formData.append('file', fileInput.files[0]);
+            }
+            
+            try {
+                const url = API_ENDPOINTS.createPost;
+                const csrfToken = getCSRFToken();
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': csrfToken
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification('Post created successfully!');
+                    document.getElementById('postForm').reset();
+                    document.getElementById('fundraiserFields').style.display = 'none';
+                    
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('createPostModal'));
+                    if (modal) modal.hide();
+                    
+                    // Refresh current view
+                    if (currentView === 'posts') {
+                        loadPosts(currentLocation, currentContent);
+                    } else if (currentView === 'fundraisers') {
+                        loadFundraisers();
+                    }
+                    updateStatistics();
+                } else {
+                    let errorMsg = 'Error creating post';
+                    if (result.error) {
+                        errorMsg += ': ' + result.error;
+                    }
+                    if (result.errors) {
+                        // Format Django form errors
+                        const errors = [];
+                        for (const field in result.errors) {
+                            errors.push(`${field}: ${result.errors[field].join(', ')}`);
+                        }
+                        if (errors.length > 0) {
+                            errorMsg += ': ' + errors.join('; ');
+                        }
+                    }
+                    showNotification(errorMsg, 'error');
+                }
+            } catch (error) {
+                console.error('Error creating post:', error);
+                showNotification('Network error creating post', 'error');
+            }
+        }
+        
+        // Handle login
+        async function handleLogin(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                const url = API_ENDPOINTS.login;
+                const csrfToken = getCSRFToken();
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    currentUser = result.username || username;
+                    document.getElementById('username').textContent = currentUser;
+                    showNotification('Login successful!');
+                    
+                    // Close modal
+                    const modalElement = document.getElementById('loginModal');
+                    const modalInstance = bootstrap.Modal.getInstance(modalElement);
+                    if (modalInstance) {
+                        modalInstance.hide();
+                    }
+                    
+                    document.getElementById('loginForm').reset();
+                    updateUserMenu();
+                    updateStatistics();
+                } else {
+                    showNotification('Login failed: ' + (result.error || 'Invalid credentials'), 'error');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showNotification('Network error during login', 'error');
+            }
+        }
+        
+        // Handle registration
+        async function handleRegister(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('registerUsername').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const password2 = document.getElementById('registerPassword2').value;
+            
+            if (password !== password2) {
+                showNotification('Passwords do not match', 'error');
+                return;
+            }
+            
+            try {
+                const url = API_ENDPOINTS.register;
+                const csrfToken = getCSRFToken();
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        username,
+                        email,
+                        password1: password,
+                        password2: password2
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification('Registration successful! Please login.');
+                    
+                    // Close modal
+                    const modalElement = document.getElementById('registerModal');
+                    const modalInstance = bootstrap.Modal.getInstance(modalElement);
+                    if (modalInstance) {
+                        modalInstance.hide();
+                    }
+                    
+                    document.getElementById('registerForm').reset();
+                    
+                    // Auto-switch to login modal
+                    setTimeout(() => {
+                        const loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+                        loginModal.show();
+                    }, 500);
+                } else {
+                    const errorMsg = result.error || (result.errors ? JSON.stringify(result.errors) : 'Registration failed');
+                    showNotification('Registration failed: ' + errorMsg, 'error');
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                showNotification('Network error during registration', 'error');
+            }
+        }
+        
+        // Show support modal
+        async function showSupportModal(type, id) {
+            if (!await checkAuthAndShowModal()) {
+                return;
+            }
+            
+            document.getElementById('supportType').value = type;
+            document.getElementById('supportId').value = id;
+            document.getElementById('supportMessage').value = '';
+            
+            const modal = new bootstrap.Modal(document.getElementById('supportModal'));
+            modal.show();
+        }
+        
+        // Handle support submission
+        async function handleSupportSubmit(e) {
+            e.preventDefault();
+            
+            const supportType = document.getElementById('supportType').value;
+            const supportId = document.getElementById('supportId').value;
+            const message = document.getElementById('supportMessage').value;
+            
+            const data = {
+                support_type: supportType,
+                message: message
+            };
+            
+            // Add the correct ID field
+            if (supportType === 'leader') {
+                data.leader_id = parseInt(supportId);
+            } else {
+                data.post_id = parseInt(supportId);
+            }
+            
+            try {
+                const url = API_ENDPOINTS.support;
+                const csrfToken = getCSRFToken();
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification(result.created ? 'Support added!' : 'Already supported');
+                    
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('supportModal'));
+                    modal.hide();
+                    
+                    document.getElementById('supportForm').reset();
+                    
+                    // Refresh current view
+                    if (supportType === 'leader') {
+                        loadLeaders();
+                    } else {
+                        if (currentView === 'posts') {
+                            loadPosts(currentLocation, currentContent);
+                        } else if (currentView === 'fundraisers') {
+                            loadFundraisers();
+                        }
+                    }
+                    updateStatistics();
+                } else {
+                    showNotification('Failed to add support: ' + result.error, 'error');
+                }
+            } catch (error) {
+                console.error('Support error:', error);
+                showNotification('Network error adding support', 'error');
+            }
+        }
+        
+        // Show donate modal
+        async function showDonateModal(postId, postTitle = '') {
+            if (!await checkAuthAndShowModal()) {
+                return;
+            }
+            
+            document.getElementById('donatePostId').value = postId;
+            document.getElementById('donateAmount').value = '';
+            document.getElementById('donateMessage').value = '';
+            document.getElementById('donateAnonymous').checked = false;
+            
+            if (postTitle) {
+                const modalTitle = document.querySelector('#donateModal .modal-title');
+                if (modalTitle) {
+                    modalTitle.textContent = `Donate to: ${postTitle}`;
+                }
+            }
+            
+            const modal = new bootstrap.Modal(document.getElementById('donateModal'));
+            modal.show();
+        }
+        
+        // Handle donation submission
+        async function handleDonateSubmit(e) {
+            e.preventDefault();
+            
+            const postId = document.getElementById('donatePostId').value;
+            const amount = parseFloat(document.getElementById('donateAmount').value);
+            const message = document.getElementById('donateMessage').value;
+            const anonymous = document.getElementById('donateAnonymous').checked;
+            
+            if (!amount || amount <= 0) {
+                showNotification('Please enter a valid donation amount', 'error');
+                return;
+            }
+            
+            try {
+                const url = API_ENDPOINTS.donate;
+                const csrfToken = getCSRFToken();
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        fundraiser_id: parseInt(postId),
+                        amount: amount,
+                        message: message,
+                        anonymous: anonymous
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification(`Thank you for your donation of $${amount.toFixed(2)}!`);
+                    
+                    // Close modal
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('donateModal'));
+                    modal.hide();
+                    
+                    document.getElementById('donateForm').reset();
+                    
+                    // Reset modal title
+                    const modalTitle = document.querySelector('#donateModal .modal-title');
+                    if (modalTitle) {
+                        modalTitle.textContent = 'Make a Donation';
+                    }
+                    
+                    // Refresh view
+                    if (currentView === 'posts') {
+                        loadPosts(currentLocation, currentContent);
+                    } else if (currentView === 'fundraisers') {
+                        loadFundraisers();
+                    }
+                    updateStatistics();
+                } else {
+                    showNotification('Failed to process donation: ' + result.error, 'error');
+                }
+            } catch (error) {
+                console.error('Donation error:', error);
+                showNotification('Network error processing donation', 'error');
+            }
+        }
+        
+        // View comments
+        async function viewComments(postId) {
+            try {
+                const url = API_ENDPOINTS.comments(postId);
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                let commentsHtml = '<div class="comments-section mt-3">';
+                
+                if (data.success && data.comments && data.comments.length === 0) {
+                    commentsHtml += '<p class="text-muted">No comments yet. Be the first to comment!</p>';
+                } else if (data.success && data.comments) {
+                    data.comments.forEach(comment => {
+                        commentsHtml += `
+                            <div class="comment mb-2 p-2 border rounded">
+                                <strong>${escapeHtml(comment.user)}</strong>
+                                <small class="text-muted ms-2">${comment.created_at}</small>
+                                <p class="mb-0 mt-1">${escapeHtml(comment.content)}</p>
+                            </div>
+                        `;
+                    });
+                }
+                
+                commentsHtml += `
+                    <div class="mt-3">
+                        <textarea class="form-control mb-2" id="commentText${postId}" placeholder="Add a comment..." rows="3"></textarea>
+                        <button class="btn btn-sm btn-primary" onclick="addComment(${postId})">Post Comment</button>
+                    </div>
+                `;
+                
+                // Create and show modal
+                const modalDiv = document.createElement('div');
+                modalDiv.className = 'modal fade';
+                modalDiv.innerHTML = `
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Comments</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                ${commentsHtml}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(modalDiv);
+                const modal = new bootstrap.Modal(modalDiv);
+                modal.show();
+                
+                // Remove modal from DOM when hidden
+                modalDiv.addEventListener('hidden.bs.modal', function () {
+                    if (modalDiv.parentNode) {
+                        modalDiv.parentNode.removeChild(modalDiv);
+                    }
+                });
+            } catch (error) {
+                console.error('Error loading comments:', error);
+                showNotification('Error loading comments', 'error');
+            }
+        }
+        
+        // Add comment
+        async function addComment(postId) {
+            if (!await checkAuthAndShowModal()) {
+                return;
+            }
+            
+            const commentText = document.getElementById(`commentText${postId}`).value.trim();
+            
+            if (!commentText) {
+                showNotification('Please enter a comment', 'error');
+                return;
+            }
+            
+            try {
+                const url = API_ENDPOINTS.addComment(postId);
+                const csrfToken = getCSRFToken();
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        content: commentText
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById(`commentText${postId}`).value = '';
+                    showNotification('Comment added successfully!');
+                    viewComments(postId); // Refresh comments
+                    // Refresh current view to update comment count
+                    if (currentView === 'posts') {
+                        loadPosts(currentLocation, currentContent);
+                    } else if (currentView === 'fundraisers') {
+                        loadFundraisers();
+                    }
+                } else {
+                    showNotification('Failed to add comment: ' + result.error, 'error');
+                }
+            } catch (error) {
+                console.error('Error adding comment:', error);
+                showNotification('Network error adding comment', 'error');
+            }
+        }
+        
+        // View media in modal
+        function viewMedia(url, type, title) {
+            if (!url) return;
+            
+            const modalTitle = document.getElementById('mediaModalTitle');
+            const mediaContent = document.getElementById('mediaContent');
+            
+            if (modalTitle) modalTitle.textContent = escapeHtml(title || 'Media');
+            
+            if (type === 'image') {
+                mediaContent.innerHTML = `
+                    <img src="${url}" class="img-fluid rounded image-preview" 
+                         style="max-height: 70vh; width: auto; max-width: 100%;"
+                         onclick="openFullscreen('${url}', 'image', '${escapeHtml(title || 'Media')}')"
+                         onerror="this.src='https://via.placeholder.com/600x400/1e88e5/ffffff?text=Image+Not+Available'">
+                `;
+            } else if (type === 'video') {
+                mediaContent.innerHTML = `
+                    <div class="video-container" style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;">
+                        <video controls style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" playsinline>
+                            <source src="${url}" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+                `;
+            }
+            
+            const modal = new bootstrap.Modal(document.getElementById('mediaModal'));
+            modal.show();
+        }
+        
+        // Open media in fullscreen
+        function openFullscreen(url = null, type = null, title = '') {
+            if (!url || !type) {
+                // Get current media from modal
+                const mediaModal = document.getElementById('mediaModal');
+                const currentMedia = mediaModal.querySelector('img, video');
+                if (!currentMedia) return;
+                
+                if (currentMedia.tagName === 'IMG') {
+                    url = currentMedia.src;
+                    type = 'image';
+                    title = document.getElementById('mediaModalTitle').textContent;
+                } else if (currentMedia.tagName === 'VIDEO') {
+                    const source = currentMedia.querySelector('source');
+                    url = source ? source.src : currentMedia.src;
+                    type = 'video';
+                    title = document.getElementById('mediaModalTitle').textContent;
+                }
+            }
+            
+            const modalTitle = document.getElementById('fullscreenMediaTitle');
+            const mediaContent = document.getElementById('fullscreenMediaContent');
+            
+            if (modalTitle) modalTitle.textContent = escapeHtml(title || 'Media');
+            
+            if (type === 'image') {
+                mediaContent.innerHTML = `
+                    <img src="${url}" 
+                         class="img-fluid image-preview-fullscreen" 
+                         onclick="closeFullscreen()"
+                         onerror="this.src='https://via.placeholder.com/600x400/1e88e5/ffffff?text=Image+Not+Available'">
+                `;
+            } else if (type === 'video') {
+                mediaContent.innerHTML = `
+                    <div class="video-container">
+                        <video controls autoplay style="width: 100%; height: auto; max-height: 100vh;" playsinline>
+                            <source src="${url}" type="video/mp4">
+                            Your browser does not support the video tag.
+                        </video>
+                    </div>
+                `;
+            }
+            
+            // Close regular media modal
+            const regularModal = bootstrap.Modal.getInstance(document.getElementById('mediaModal'));
+            if (regularModal) regularModal.hide();
+            
+            // Open fullscreen modal
+            const modal = new bootstrap.Modal(document.getElementById('fullscreenMediaModal'));
+            modal.show();
+        }
+        
+        // Close fullscreen
+        function closeFullscreen() {
+            const modal = bootstrap.Modal.getInstance(document.getElementById('fullscreenMediaModal'));
+            if (modal) modal.hide();
+        }
+        
+        // Update statistics
+        async function updateStatistics() {
+            try {
+                const url = API_ENDPOINTS.statistics;
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const totalPosts = document.getElementById('totalPosts');
+                    const totalLeaders = document.getElementById('totalLeaders');
+                    const totalFunds = document.getElementById('totalFunds');
+                    
+                    if (totalPosts) totalPosts.textContent = data.total_posts.toLocaleString();
+                    if (totalLeaders) totalLeaders.textContent = data.total_leaders.toLocaleString();
+                    if (totalFunds) totalFunds.textContent = parseFloat(data.total_funds || 0).toFixed(2);
+                    
+                    // Update mobile statistics
+                    updateMobileStatistics(data);
+                }
+            } catch (error) {
+                console.error('Error updating statistics:', error);
+            }
+        }
+        
+        // Update mobile statistics
+        function updateMobileStatistics(data = null) {
+            if (data && data.success) {
+                // Update mobile stats in the mobile menu if it exists
+                const mobileTotalPosts = document.getElementById('mobileTotalPosts');
+                const mobileTotalLeaders = document.getElementById('mobileTotalLeaders');
+                const mobileTotalFunds = document.getElementById('mobileTotalFunds');
+                
+                if (mobileTotalPosts) mobileTotalPosts.textContent = data.total_posts.toLocaleString();
+                if (mobileTotalLeaders) mobileTotalLeaders.textContent = data.total_leaders.toLocaleString();
+                if (mobileTotalFunds) mobileTotalFunds.textContent = parseFloat(data.total_funds || 0).toFixed(2);
+            }
+        }
+        
+        // Set content filter
+        function setContentFilter(contentType) {
+            currentContent = contentType;
+            if (currentView === 'posts') {
+                loadPosts(currentLocation, currentContent);
+            }
+            
+            // Update active filter tabs
+            const filterLinks = document.querySelectorAll('.filter-tabs .nav-link');
+            if (filterLinks.length > 0 && event && event.target) {
+                filterLinks.forEach(link => link.classList.remove('active'));
+                event.target.classList.add('active');
+            }
+        }
+        
+        // Toggle read more
+        function toggleReadMore(button) {
+            const content = button.parentElement;
+            content.classList.toggle('expanded');
+            button.textContent = content.classList.contains('expanded') ? 'Read less' : 'Read more';
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const toast = document.getElementById('notificationToast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            if (!toast || !toastMessage) return;
+            
+            toastMessage.textContent = message;
+            
+            // Update toast color
+            toast.className = 'toast align-items-center text-white border-0';
+            if (type === 'error') {
+                toast.classList.add('bg-danger');
+            } else if (type === 'warning') {
+                toast.classList.add('bg-warning');
+            } else {
+                toast.classList.add('bg-primary');
+            }
+            
+            // Show toast
+            const bsToast = new bootstrap.Toast(toast, { delay: 3000 });
+            bsToast.show();
+        }
+        
+        // Show loading
+        function showLoading() {
+            const spinner = document.getElementById('loadingSpinner');
+            if (spinner) {
+                spinner.style.display = 'block';
+            }
+            const contentArea = document.getElementById('contentArea');
+            if (contentArea) {
+                contentArea.innerHTML = '';
+            }
+        }
+        
+        // Hide loading
+        function hideLoading() {
+            const spinner = document.getElementById('loadingSpinner');
+            if (spinner) {
+                spinner.style.display = 'none';
+            }
+        }
+        
+        // Check auth status
+        async function checkAuthStatus() {
+            try {
+                const url = API_ENDPOINTS.userInfo;
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.success && data.is_authenticated) {
+                    currentUser = data.username;
+                    updateUserMenu();
+                } else {
+                    currentUser = null;
+                    const usernameSpan = document.getElementById('username');
+                    if (usernameSpan) {
+                        usernameSpan.textContent = 'Guest';
+                    }
+                    updateUserMenu();
+                }
+            } catch (error) {
+                console.error('Error checking auth status:', error);
+                currentUser = null;
+                const usernameSpan = document.getElementById('username');
+                if (usernameSpan) {
+                    usernameSpan.textContent = 'Guest';
+                }
+                updateUserMenu();
+            }
+        }
+        
+        // Update user menu
+        function updateUserMenu() {
+            const userDropdown = document.querySelector('#userDropdown .dropdown-menu');
+            const usernameSpan = document.getElementById('username');
+            
+            if (!userDropdown || !usernameSpan) return;
+            
+            if (currentUser) {
+                usernameSpan.textContent = currentUser;
+                userDropdown.innerHTML = `
+                    <li><span class="dropdown-item-text"><i class="fas fa-user me-2"></i>${escapeHtml(currentUser)}</span></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="#" onclick="handleLogout(); return false;">
+                        <i class="fas fa-sign-out-alt me-2"></i>Logout
+                    </a></li>
+                `;
+            } else {
+                usernameSpan.textContent = 'Guest';
+                userDropdown.innerHTML = `
+                    <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#loginModal">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    </a></li>
+                    <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#registerModal">
+                        <i class="fas fa-user-plus me-2"></i>Register
+                    </a></li>
+                `;
+            }
+        }
+        
+        // Handle logout
+        async function handleLogout() {
+            try {
+                const url = API_ENDPOINTS.logout;
+                const csrfToken = getCSRFToken();
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    currentUser = null;
+                    showNotification('Logged out successfully');
+                    checkAuthStatus();
+                    // Refresh current view
+                    if (currentView === 'posts') {
+                        loadPosts(currentLocation, currentContent);
+                    } else if (currentView === 'leaders') {
+                        loadLeaders();
+                    } else if (currentView === 'fundraisers') {
+                        loadFundraisers();
+                    }
+                }
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+        }
+        
+        // Check auth and show modal if not authenticated
+        async function checkAuthAndShowModal() {
+            if (!currentUser) {
+                showNotification('Please login to continue', 'warning');
+                const loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
+                loginModal.show();
+                return false;
+            }
+            return true;
+        }
+        
+        // Get CSRF token
+        function getCSRFToken() {
+            // Try from window variable first
+            if (window.csrfToken) {
+                return window.csrfToken;
+            }
+            
+            // Try from cookie
+            const name = 'csrftoken';
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            
+            // Try from meta tag
+            if (!cookieValue) {
+                const meta = document.querySelector('meta[name="csrf-token"]');
+                if (meta) {
+                    cookieValue = meta.getAttribute('content');
+                }
+            }
+            
+            return cookieValue;
+        }
+        
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

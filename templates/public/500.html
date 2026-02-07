@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>500 - Internal Server Error</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+        }
+        .error-code {
+            font-size: 5rem;
+            color: #dc3545;
+            margin: 2rem 0;
+        }
+        .icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        .technical-info {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 2rem 0;
+            text-align: left;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+        }
+        .status {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            background: #dc3545;
+            color: white;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            margin-right: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="icon">⚙️</div>
+    <div class="error-code">500</div>
+    <h1>Internal Server Error</h1>
+    
+    <p>Something went wrong on our end. Our team has been notified.</p>
+    
+    <div class="technical-info">
+        <p><span class="status">ERROR</span> ${ERROR_TYPE}</p>
+        <p><span class="status">TIME</span> ${TIMESTAMP}</p>
+        <p><span class="status">ID</span> ${ERROR_ID}</p>
+    </div>
+    
+    <div style="background: #fff3cd; border: 1px solid #ffc107; padding: 1rem; border-radius: 4px; margin: 2rem 0;">
+        <p><strong>Troubleshooting steps:</strong></p>
+        <ol style="text-align: left;">
+            <li>Refresh the page in a few minutes</li>
+            <li>Clear your browser cache</li>
+            <li>Check our status page for service updates</li>
+            <li>Contact support if the issue persists</li>
+        </ol>
+    </div>
+    
+    <a href="/" class="btn">Homepage</a>
+    <a href="/status" class="btn" style="background: #6c757d;">Service Status</a>
+    <a href="/contact" class="btn" style="background: #fd7e14;">Contact Support</a>
+    
+    <div style="margin-top: 3rem; color: #666; font-size: 0.9rem;">
+        <p>Please reference Error ID: <strong>${ERROR_ID}</strong> when contacting support</p>
+    </div>
+</body>
+</html>

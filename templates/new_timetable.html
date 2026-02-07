@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>📅 University Timetable</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0; padding: 0;
+      min-height: 100vh;
+      display: flex; justify-content: center; align-items: flex-start;
+      background: #f5e6d3; color: #222;
+      transition: background 0.3s, color 0.3s;
+    }
+    body.dark { background: #1f1f1f; color: #f0f0f0; }
+    body.white { background: #ffffff; color: #222; }
+
+    .container {
+      width: 100%; max-width: 1400px;
+      padding: 20px;
+      background: #fffaf3;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: background 0.3s, color 0.3s;
+    }
+    body.dark .container { background: #2c2c2c; }
+    body.white .container { background: #ffffff; }
+
+    h2 { text-align: center; color: #6a4b33; margin-top: 10px; }
+    body.dark h2 { color: #deb887; }
+    body.white h2 { color: #333; }
+
+    /* Top bar */
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; margin-bottom: 15px; gap: 12px;
+    }
+    .motivation { font-style: italic; font-size: 1.1em; color: #6a4b33; }
+    body.dark .motivation { color: #d9c19f; }
+    body.white .motivation { color: #555; }
+    .return-link {
+  text-decoration: none; font-weight: bold; padding: 8px 16px;
+  border-radius: 6px; color: #fff;
+  background: linear-gradient(135deg,#c19a6b,#8b5e3c);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  transition: .3s;
+}
+.return-link:hover { background: linear-gradient(135deg,#8b5e3c,#6a4b33); transform: translateY(-2px); }
+body.dark .return-link { background: linear-gradient(135deg,#deb887,#6a4b33); }
+body.dark .return-link:hover { background: linear-gradient(135deg,#c19a6b,#5c3a21); }
+body.white .return-link { background: linear-gradient(135deg,#ddd,#555); }
+body.white .return-link:hover { background: linear-gradient(135deg,#444,#222); }
+
+
+    .theme-btn {
+      padding: 6px 12px; border: none; border-radius: 6px;
+      cursor: pointer; background: #c19a6b; color: white;
+    }
+    body.dark .theme-btn { background: #6a4b33; }
+    body.white .theme-btn { background: #444; }
+
+    /* Filters */
+    .filter-form {
+      display: flex; flex-wrap: wrap; gap: 12px;
+      margin: 15px 0; justify-content: center;
+    }
+    .form-group label { font-weight: bold; margin-right: 5px; }
+    input, select {
+      padding: 6px 10px;
+      border: 1px solid #ccc; border-radius: 6px;
+    }
+
+    /* Tabs as quick links */
+    .tabs { display: flex; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab {
+      padding: 8px 16px; cursor: pointer;
+      border: 1px solid #c19a6b;
+      background: #deb887; color: white;
+      border-radius: 6px; margin: 4px;
+      text-decoration: none;
+    }
+    .tab:hover { background: #8b5e3c; }
+
+    /* Sections */
+    .day-section { margin-bottom: 40px; }
+    .day-section h3 {
+      background: #deb887; color: #fff; padding: 8px; border-radius: 6px;
+      text-align: center; margin-bottom: 10px;
+    }
+    body.dark .day-section h3 { background: #6a4b33; }
+    body.white .day-section h3 { background: #555; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    th, td {
+      border: 1px solid #d2b48c;
+      padding: 6px; text-align: center;
+    }
+    th { background: #deb887; color: #fff; }
+    body.dark th { background: #6a4b33; }
+    body.white th { background: #555; color: #fff; }
+    tr.room-row td:first-child {
+      background: #e6ccb2; font-weight: bold; text-align: left;
+    }
+    body.dark tr.room-row td:first-child { background: #5c4632; color: #fff; }
+    body.white tr.room-row td:first-child { background: #f0f0f0; }
+    mark { background: yellow; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top bar -->
+    <div class="top-bar">
+      <div class="motivation" id="motivationBox">Stay focused and keep learning! 🚀</div>
+      <a class="return-link" href="{% url 'homepage' %}">⬅ Return &lt; Homepage</a>
+      <button class="theme-btn" onclick="toggleTheme()">🌙 Toggle Theme</button>
+    </div>
+
+    <h2>📅 University Timetable</h2>
+
+    <!-- Filter -->
+    <div class="filter-form">
+      <div class="form-group">
+        <label for="searchBox">Search:</label>
+        <input type="text" id="searchBox" placeholder="Type course/unit...">
+      </div>
+      <div class="form-group">
+        <label for="year">Year:</label>
+        <select id="year">
+          <option value="">-- Select Year --</option>
+          <option value="1">Year 1</option>
+          <option value="2">Year 2</option>
+          <option value="3">Year 3</option>
+          <option value="4">Year 4</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <a class="tab" href="#Monday">Monday</a>
+      <a class="tab" href="#Tuesday">Tuesday</a>
+      <a class="tab" href="#Wednesday">Wednesday</a>
+      <a class="tab" href="#Thursday">Thursday</a>
+      <a class="tab" href="#Friday">Friday</a>
+    </div>
+
+    <!-- Sections for each day -->
+    <div id="Monday" class="day-section"><h3>Monday</h3></div>
+    <div id="Tuesday" class="day-section"><h3>Tuesday</h3></div>
+    <div id="Wednesday" class="day-section"><h3>Wednesday</h3></div>
+    <div id="Thursday" class="day-section"><h3>Thursday</h3></div>
+    <div id="Friday" class="day-section"><h3>Friday</h3></div>
+  </div>
+
+  <script>
+    let page = 1, search = "", year = "", loading = false;
+
+    async function fetchTimetable(reset=false) {
+      if (loading) return;
+      loading = true;
+      const res = await fetch(`/api/timetable/?page=${page}&search=${search}&year=${year}`);
+      const data = await res.json();
+
+      if (reset) {
+        document.querySelectorAll(".day-section").forEach(sec => sec.innerHTML = `<h3>${sec.id}</h3>`);
+      }
+
+      if (data.entries.length > 0) {
+        const days = [...new Set(data.entries.map(e => e.day))];
+
+        days.forEach(day => {
+          const container = document.getElementById(day);
+          if (!container) return;
+
+          const slots = [...new Set(data.entries.filter(e => e.day === day).map(e => e.slot))];
+          const rooms = [...new Set(data.entries.filter(e => e.day === day).map(e => e.room))];
+
+          let table = container.querySelector("table");
+          if (!table) {
+            table = document.createElement("table");
+            let headerRow = `<tr><th>Room \\ Time</th>`;
+            slots.forEach(s => headerRow += `<th>${s}</th>`);
+            headerRow += `</tr>`;
+            table.innerHTML = headerRow;
+            container.appendChild(table);
+          }
+
+          rooms.forEach(r => {
+            let row = document.createElement("tr");
+            row.classList.add("room-row");
+            let rowHTML = `<td>${r}</td>`;
+            slots.forEach(s => {
+              const match = data.entries.find(e => e.day === day && e.room === r && e.slot === s);
+              rowHTML += `<td>${match ? `<mark>${match.course}</mark> (Y${match.year})` : ""}</td>`;
+            });
+            row.innerHTML = rowHTML;
+            table.appendChild(row);
+          });
+        });
+      }
+
+      applySearchFilter(); // hide irrelevant rows/sections
+      loading = false;
+    }
+
+    function applySearchFilter() {
+      const query = search.toLowerCase();
+
+      document.querySelectorAll(".day-section").forEach(section => {
+        let hasVisibleRow = false;
+        section.style.display = "none"; // hide by default
+
+        section.querySelectorAll("tr.room-row").forEach(row => {
+          const text = row.innerText.toLowerCase();
+          if (!query || text.includes(query)) {
+            row.style.display = "";
+            hasVisibleRow = true;
+          } else {
+            row.style.display = "none";
+          }
+        });
+
+        if (hasVisibleRow || !query) {
+          section.style.display = "";
+        }
+      });
+    }
+
+    // Infinite scroll
+    window.addEventListener("scroll", () => {
+      if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 50) {
+        page++;
+        fetchTimetable();
+      }
+    });
+
+    // Search & filter
+    document.getElementById("searchBox").addEventListener("input", e => {
+      search = e.target.value;
+      page = 1;
+      fetchTimetable(true);
+    });
+    document.getElementById("year").addEventListener("change", e => {
+      year = e.target.value;
+      page = 1;
+      fetchTimetable(true);
+    });
+
+    // Motivation rotation
+    const messages = [
+      "Stay focused and keep learning! 🚀",
+      "Every step counts, keep going! 💪",
+      "Knowledge is power — gain it daily 📚",
+      "Discipline beats motivation 🔑",
+      "You’re building your future today 🌟"
+    ];
+    let msgIndex = 0;
+    setInterval(() => {
+      msgIndex = (msgIndex + 1) % messages.length;
+      document.getElementById("motivationBox").innerText = messages[msgIndex];
+    }, 5000);
+
+    // Theme toggle
+    const themes = ["brown", "dark", "white"];
+    let themeIndex = 0;
+    function toggleTheme() {
+      document.body.classList.remove("dark","white");
+      themeIndex = (themeIndex + 1) % themes.length;
+      if (themes[themeIndex] === "dark") document.body.classList.add("dark");
+      if (themes[themeIndex] === "white") document.body.classList.add("white");
+    }
+
+    fetchTimetable(true);
+  </script>
+</body>
+</html>

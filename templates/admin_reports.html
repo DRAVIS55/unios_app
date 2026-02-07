@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Reported Messages</h3>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>User</th>
+            <th>Message ID</th>
+            <th>Reason</th>
+            <th>Reported At</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in reports %}
+        <tr>
+            <td>{{ r.user.username }}</td>
+            <td>{{ r.message_id }}</td>
+            <td>{{ r.reason }}</td>
+            <td>{{ r.created_at }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No reports yet.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,2396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interfaith Campus - Spiritual Community</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --accent-color: #FF9800;
+            --light-bg: rgba(255, 255, 255, 0.9);
+            --dark-text: #2D3748;
+            --light-text: #718096;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding-bottom: 80px; /* Space for mobile nav */
+        }
+
+        @media (min-width: 1024px) {
+            body {
+                padding-bottom: 0;
+            }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+        }
+
+        .shimmer-effect {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .shimmer-effect::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                to right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.3) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: rotate(30deg);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) rotate(30deg); }
+            100% { transform: translateX(100%) rotate(30deg); }
+        }
+
+        .religion-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .religion-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .emoji-picker {
+            display: none;
+            position: absolute;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            padding: 10px;
+            z-index: 1000;
+        }
+
+        .emoji-picker.show {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 5px;
+        }
+
+        .emoji-btn {
+            font-size: 1.5rem;
+            padding: 5px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background 0.2s;
+        }
+
+        .emoji-btn:hover {
+            background: #f0f0f0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+        }
+
+        .floating-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .floating-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.6);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .post-card, .scripture-card, .event-card {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 9999;
+            animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .notification.success { background: linear-gradient(135deg, #4CAF50, #45a049); }
+        .notification.error { background: linear-gradient(135deg, #f44336, #d32f2f); }
+        .notification.info { background: linear-gradient(135deg, #2196F3, #1976D2); }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        /* Responsive Navigation Styles */
+        .desktop-nav {
+            display: none;
+        }
+
+        .mobile-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
+            z-index: 999;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+        }
+
+        .mobile-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 12px;
+            color: var(--dark-text);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 0.75rem;
+            min-width: 60px;
+        }
+
+        .mobile-nav-item.active {
+            background: linear-gradient(135deg, #4CAF50, #2196F3);
+            color: white;
+            transform: translateY(-5px);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .mobile-nav-item i {
+            font-size: 1.25rem;
+            margin-bottom: 4px;
+        }
+
+        .mobile-nav-item:hover {
+            transform: translateY(-2px);
+        }
+
+        .mobile-menu-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 9998;
+            display: none;
+        }
+
+        .mobile-menu-overlay.show {
+            display: block;
+        }
+
+        .mobile-menu {
+            position: fixed;
+            top: 0;
+            right: -300px;
+            width: 280px;
+            height: 100%;
+            background: white;
+            box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+            z-index: 9999;
+            transition: right 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .mobile-menu.show {
+            right: 0;
+        }
+
+        .mobile-menu-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #4CAF50, #2196F3);
+            color: white;
+        }
+
+        .mobile-menu-items {
+            padding: 20px;
+        }
+
+        .mobile-menu-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-radius: 10px;
+            color: var(--dark-text);
+            text-decoration: none;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-menu-item:hover {
+            background: #f5f5f5;
+            transform: translateX(5px);
+        }
+
+        .mobile-menu-item i {
+            width: 24px;
+            margin-right: 15px;
+            font-size: 1.25rem;
+            color: var(--primary-color);
+        }
+
+        /* Tablet and Desktop Styles */
+        @media (min-width: 768px) {
+            .mobile-nav {
+                display: none;
+            }
+
+            .desktop-nav {
+                display: block;
+            }
+
+            .mobile-menu-btn {
+                display: none;
+            }
+        }
+
+        /* Small Mobile Devices */
+        @media (max-width: 480px) {
+            .mobile-nav-item {
+                padding: 8px 6px;
+                font-size: 0.7rem;
+                min-width: 50px;
+            }
+
+            .mobile-nav-item i {
+                font-size: 1.1rem;
+            }
+        }
+
+        /* Hide mobile menu on larger screens */
+        @media (min-width: 768px) {
+            .mobile-menu-overlay,
+            .mobile-menu {
+                display: none !important;
+            }
+        }
+
+        /* Religion selector responsive */
+        @media (max-width: 768px) {
+            #religion-selector {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+
+            #religion-selector-btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            #religion-dropdown {
+                position: fixed !important;
+                top: 50% !important;
+                left: 50% !important;
+                transform: translate(-50%, -50%) !important;
+                width: 90% !important;
+                max-width: 400px !important;
+                z-index: 10000 !important;
+            }
+        }
+
+        /* Grid responsive adjustments */
+        @media (max-width: 1024px) {
+            .grid-cols-1 {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-cols-2 {
+                grid-template-columns: repeat(1, 1fr);
+            }
+
+            .grid-cols-3 {
+                grid-template-columns: repeat(1, 1fr);
+            }
+
+            .lg\:col-span-2 {
+                grid-column: span 1;
+            }
+        }
+
+        @media (min-width: 768px) and (max-width: 1024px) {
+            .grid-cols-2 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .grid-cols-3 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Modal responsive */
+        @media (max-width: 768px) {
+            .modal-content {
+                max-width: 95%;
+                padding: 20px;
+            }
+
+            .grid.grid-cols-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Form responsive */
+        @media (max-width: 640px) {
+            .flex.justify-between {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .flex.justify-between > * {
+                width: 100%;
+            }
+
+            .flex.space-x-4 {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .flex.space-x-4 > * {
+                width: 100%;
+            }
+
+            .flex.justify-end.space-x-4 {
+                flex-direction: column-reverse;
+                gap: 10px;
+            }
+
+            .flex.justify-end.space-x-4 button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+    <!-- Desktop Navigation -->
+    <nav class="glass-card desktop-nav fixed w-full z-50 top-0">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-4">
+                    <div class="text-2xl font-bold bg-gradient-to-r from-green-500 to-blue-500 bg-clip-text text-transparent">
+                        <i class="fas fa-praying-hands mr-2"></i>Interfaith Campus
+                    </div>
+                    
+                    <!-- Religion Selector -->
+                    <div class="relative group" id="religion-selector">
+                        <button class="flex items-center space-x-2 px-4 py-2 rounded-full bg-white/80 backdrop-blur-sm border border-white/20 hover:bg-white" id="religion-selector-btn">
+                            <div id="current-religion-display">
+                                {% if current_religion %}
+                                    {% if current_religion.icon %}
+                                        <img src="{{ current_religion.icon.url }}" alt="{{ current_religion.title }}" class="w-6 h-6 rounded-full inline-block mr-2">
+                                    {% endif %}
+                                    <span class="font-medium">{{ current_religion.title }}</span>
+                                {% else %}
+                                    <i class="fas fa-globe"></i>
+                                    <span>Select Religion</span>
+                                {% endif %}
+                            </div>
+                            <i class="fas fa-chevron-down"></i>
+                        </button>
+                        
+                        <div class="absolute top-full left-0 mt-2 w-64 glass-card hidden" id="religion-dropdown">
+                            <div class="p-4">
+                                <h3 class="font-semibold mb-3">Available Religions</h3>
+                                <div class="space-y-2 max-h-60 overflow-y-auto" id="religion-list">
+                                    {% for religion in religions %}
+                                        <div class="flex items-center space-x-3 p-2 rounded-lg hover:bg-white/50 transition cursor-pointer religion-item" 
+                                             data-religion-id="{{ religion.id }}">
+                                            {% if religion.icon %}
+                                                <img src="{{ religion.icon.url }}" alt="{{ religion.title }}" class="w-8 h-8 rounded-full">
+                                            {% else %}
+                                                <div class="w-8 h-8 rounded-full flex items-center justify-center" 
+                                                     style="background: {{ religion.primary_color|default:'#4CAF50' }}">
+                                                    <i class="fas fa-church text-white text-sm"></i>
+                                                </div>
+                                            {% endif %}
+                                            <div>
+                                                <div class="font-medium">{{ religion.title }}</div>
+                                                <div class="text-xs text-gray-500">{{ religion.denomination }}</div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                     <a href="{% url 'homepage' %}" class="hover:text-green-600 transition">
+                        <i class="fas fa-home mr-1"></i> Homepage
+                    </a>
+                    <button onclick="showTab('feed')" class="hover:text-green-600 transition tab-btn active" data-tab="feed">
+                        <i class="fas fa-stream mr-1"></i> Feed
+                    </button>
+                    <button onclick="showTab('scriptures')" class="hover:text-blue-600 transition tab-btn" data-tab="scriptures">
+                        <i class="fas fa-book mr-1"></i> Scriptures
+                    </button>
+                    <button onclick="showTab('events')" class="hover:text-purple-600 transition tab-btn" data-tab="events">
+                        <i class="fas fa-calendar-alt mr-1"></i> Events
+                    </button>
+                    <button onclick="showTab('daily')" class="hover:text-orange-600 transition tab-btn" data-tab="daily">
+                        <i class="fas fa-sun mr-1"></i> Daily
+                    </button>
+                    
+                    {% if user.is_authenticated %}
+                        <div class="relative group">
+                            <button class="w-10 h-10 rounded-full bg-gradient-to-r from-green-400 to-blue-500 flex items-center justify-center text-white font-bold">
+                                {{ user.username|first|upper }}
+                            </button>
+                            <div class="absolute right-0 top-full mt-2 w-48 glass-card hidden group-hover:block">
+                                <div class="p-2">
+                                    <div class="px-3 py-2 border-b">{{ user.username }}</div>
+                                    <a href="#" class="block px-3 py-2 hover:bg-white/50 rounded">Profile</a>
+                                    <a href="#" class="block px-3 py-2 hover:bg-white/50 rounded">Settings</a>
+                                    <a href="{% url 'logout' %}" class="block px-3 py-2 hover:bg-white/50 rounded text-red-600">Logout</a>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'auth' %}" class="px-4 py-2 rounded-full bg-gradient-to-r from-green-500 to-blue-500 text-white hover:shadow-lg transition">
+                            Login
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav">
+        
+        <a href="#" class="mobile-nav-item active" data-tab="feed" onclick="showTab('feed', this)">
+            <i class="fas fa-stream"></i>
+            <span>Feed</span>
+        </a>
+        <a href="#" class="mobile-nav-item" data-tab="scriptures" onclick="showTab('scriptures', this)">
+            <i class="fas fa-book"></i>
+            <span>Scriptures</span>
+        </a>
+        <a href="#" class="mobile-nav-item" data-tab="events" onclick="showTab('events', this)">
+            <i class="fas fa-calendar-alt"></i>
+            <span>Events</span>
+        </a>
+        <a href="#" class="mobile-nav-item" data-tab="daily" onclick="showTab('daily', this)">
+            <i class="fas fa-sun"></i>
+            <span>Daily</span>
+        </a>
+        <a href="#" class="mobile-nav-item mobile-menu-btn" onclick="toggleMobileMenu()">
+            <i class="fas fa-bars"></i>
+            <span>Menu</span>
+        </a>
+    </nav>
+
+    <!-- Mobile Menu Overlay -->
+    <div class="mobile-menu-overlay" onclick="toggleMobileMenu()"></div>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu">
+        <div class="mobile-menu-header">
+            <div class="flex justify-between items-center">
+                <h3 class="text-xl font-bold">Menu</h3>
+                <button onclick="toggleMobileMenu()" class="text-white">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <div class="mt-4">
+                {% if user.is_authenticated %}
+                <div class="flex items-center space-x-3">
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-r from-green-400 to-blue-500 flex items-center justify-center text-white font-bold">
+                        {{ user.username|first|upper }}
+                    </div>
+                    <div>
+                        <div class="font-bold">{{ user.username }}</div>
+                        <div class="text-sm opacity-80">Welcome back!</div>
+                    </div>
+                </div>
+                {% else %}
+                <a href="{% url 'auth' %}" class="inline-block mt-4 px-6 py-2 rounded-full bg-white text-green-600 font-bold hover:bg-gray-100 transition">
+                    Login / Sign Up
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="mobile-menu-items">
+            <!-- Religion Selector for Mobile -->
+            <div class="mb-6">
+                <h4 class="font-semibold mb-3 text-gray-600">Current Religion</h4>
+                <div id="mobile-religion-display" class="flex items-center p-3 rounded-lg bg-gray-50">
+                    {% if current_religion %}
+                        {% if current_religion.icon %}
+                            <img src="{{ current_religion.icon.url }}" alt="{{ current_religion.title }}" class="w-10 h-10 rounded-full mr-3">
+                        {% endif %}
+                        <div>
+                            <div class="font-medium">{{ current_religion.title }}</div>
+                            <div class="text-sm text-gray-500">{{ current_religion.denomination }}</div>
+                        </div>
+                    {% else %}
+                        <i class="fas fa-globe text-xl text-gray-400 mr-3"></i>
+                        <div>
+                            <div class="font-medium">Select Religion</div>
+                            <div class="text-sm text-gray-500">Tap to choose</div>
+                        </div>
+                    {% endif %}
+                </div>
+                <button onclick="showReligionSelectorMobile()" class="w-full mt-2 py-2 text-center text-blue-600 hover:text-blue-800">
+                    Change Religion
+                </button>
+            </div>
+            
+            <!-- Menu Items -->
+            <a href="#" class="mobile-menu-item">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="#" class="mobile-menu-item">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </a>
+            <a href="#" class="mobile-menu-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+            <a href="#" class="mobile-menu-item">
+                <i class="fas fa-question-circle"></i>
+                <span>Help & Support</span>
+            </a>
+            <a href="#" class="mobile-menu-item">
+                <i class="fas fa-info-circle"></i>
+                <span>About</span>
+            </a>
+            
+            {% if user.is_authenticated %}
+            <a href="{% url 'logout' %}" class="mobile-menu-item text-red-600">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 pt-4 pb-16 lg:pt-24">
+        <!-- Feed Tab -->
+        <div id="feed-tab" class="tab-content active">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Left Column -->
+                <div class="lg:col-span-2 space-y-8">
+                    <!-- Mobile Header -->
+                    <div class="lg:hidden glass-card p-4 mb-6">
+                        <div class="flex justify-between items-center">
+                            <h1 class="text-xl font-bold bg-gradient-to-r from-green-500 to-blue-500 bg-clip-text text-transparent">
+                                <i class="fas fa-praying-hands mr-2"></i>Interfaith Campus
+                            </h1>
+                            <div id="mobile-current-religion" class="text-sm">
+                                {% if current_religion %}
+                                    <span class="font-medium">{{ current_religion.title }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                   
+                    <!-- Create Post -->
+                    {% if user.is_authenticated %}
+                    <div class="glass-card p-4 lg:p-6">
+                        <div class="flex space-x-3 lg:space-x-4">
+                            <div class="w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-gradient-to-r from-purple-400 to-pink-500 flex items-center justify-center text-white font-bold">
+                                {{ user.username|first|upper }}
+                            </div>
+                            <div class="flex-1">
+                                <div id="post-form">
+                                    <textarea id="post-content" rows="3" 
+                                              class="w-full p-3 rounded-lg border border-gray-200 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                              placeholder="Share your thoughts, prayers, or testimonies..."></textarea>
+                                    
+                                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mt-3 gap-2">
+                                        <div class="flex space-x-3">
+                                            <button type="button" onclick="toggleEmojiPicker('post')" class="text-gray-500 hover:text-yellow-500">
+                                                <i class="far fa-smile text-xl"></i>
+                                            </button>
+                                            <label class="cursor-pointer text-gray-500 hover:text-blue-500">
+                                                <i class="far fa-image text-xl"></i>
+                                                <input type="file" id="post-image" class="hidden" accept="image/*" onchange="previewImage(this, 'post')">
+                                            </label>
+                                        </div>
+                                        <button onclick="createPost()" class="w-full lg:w-auto px-6 py-2 rounded-full bg-gradient-to-r from-green-500 to-blue-500 text-white hover:shadow-lg transition">
+                                            Post
+                                        </button>
+                                    </div>
+                                    
+                                    <div id="post-emoji-picker" class="emoji-picker mt-2"></div>
+                                    
+                                    <div id="post-image-preview" class="mt-3 hidden">
+                                        <img id="post-preview" class="max-w-full h-48 object-cover rounded-lg">
+                                        <button onclick="removeImage('post')" class="mt-2 text-red-500 hover:text-red-700">
+                                            <i class="fas fa-times"></i> Remove Image
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Posts Feed -->
+                    <div class="space-y-6">
+                        <h2 class="text-xl lg:text-2xl font-bold flex items-center">
+                            <i class="fas fa-stream mr-3"></i> Community Posts
+                        </h2>
+                        
+                        <div id="posts-container">
+                            {% for post in recent_posts %}
+                            <div class="glass-card post-card p-4 lg:p-6" id="post-{{ post.id }}">
+                                <div class="flex justify-between items-start mb-4">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-10 h-10 rounded-full bg-gradient-to-r from-purple-400 to-pink-500 flex items-center justify-center text-white font-bold">
+                                            {{ post.user.username|first|upper }}
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold">{{ post.user.username }}</div>
+                                            <div class="text-sm text-gray-500">{{ post.created_at|timesince }} ago</div>
+                                        </div>
+                                    </div>
+                                    {% if post.emoji %}
+                                        <span class="text-2xl">{{ post.emoji }}</span>
+                                    {% endif %}
+                                </div>
+                                
+                                <p class="mb-4">{{ post.content }}</p>
+                                
+                                {% if post.image %}
+                                <div class="mb-4">
+                                    <img src="{{ post.image.url }}" alt="Post image" class="rounded-lg max-w-full h-auto">
+                                </div>
+                                {% endif %}
+                                
+                                <div class="flex items-center space-x-6 text-gray-500">
+                                    <button onclick="likePost({{ post.id }})" class="flex items-center space-x-2 hover:text-red-500">
+                                        <i class="far fa-heart {% if user in post.likes.all %}text-red-500 fas{% endif %}" id="post-heart-{{ post.id }}"></i>
+                                        <span id="post-like-count-{{ post.id }}">{{ post.like_count }}</span>
+                                    </button>
+                                    <button onclick="toggleComments({{ post.id }})" class="flex items-center space-x-2 hover:text-blue-500">
+                                        <i class="far fa-comment"></i>
+                                        <span id="post-comment-count-{{ post.id }}">{{ post.comment_count }}</span>
+                                    </button>
+                                </div>
+                                
+                                <!-- Comments Section -->
+                                <div id="comments-{{ post.id }}" class="mt-4 hidden">
+                                    <div id="comment-list-{{ post.id }}">
+                                        {% for comment in post.comments.all|slice:":3" %}
+                                        <div class="mb-3 p-3 bg-white/50 rounded-lg">
+                                            <div class="flex justify-between">
+                                                <span class="font-medium">{{ comment.user.username }}</span>
+                                                <span class="text-sm text-gray-500">{{ comment.created_at|timesince }} ago</span>
+                                            </div>
+                                            <p>{{ comment.content }} {% if comment.emoji %}{{ comment.emoji }}{% endif %}</p>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    
+                                    {% if user.is_authenticated %}
+                                    <div class="mt-3">
+                                        <textarea id="comment-input-{{ post.id }}" rows="2" 
+                                                  class="w-full p-2 rounded border" placeholder="Add a comment..."></textarea>
+                                        <button onclick="addComment({{ post.id }})" class="mt-2 px-4 py-1 bg-blue-500 text-white rounded hover:bg-blue-600">
+                                            Comment
+                                        </button>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="glass-card p-8 text-center">
+                                <i class="fas fa-comments text-4xl text-gray-300 mb-4"></i>
+                                <p class="text-gray-500">No posts yet. Be the first to share!</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <div id="posts-loader" class="hidden text-center py-4">
+                            <div class="loader mx-auto"></div>
+                        </div>
+                        <button id="load-more-posts" class="hidden w-full py-3 bg-gray-100 hover:bg-gray-200 rounded-lg">
+                            Load More Posts
+                        </button>
+                    </div>
+                     <!-- Daily Motivation -->
+                    <div class="glass-card p-4 lg:p-6" id="daily-motivation-container">
+                        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-4 gap-2">
+                            <h2 class="text-xl lg:text-2xl font-bold flex items-center">
+                                <i class="fas fa-sun text-yellow-500 mr-3"></i>Daily Inspiration
+                            </h2>
+                            <span id="motivation-date" class="text-gray-600">{{ timezone.now|date:"M d, Y" }}</span>
+                        </div>
+                        <div id="daily-motivation-content">
+                            {% if daily_motivation %}
+                                <h3 class="text-lg lg:text-xl font-semibold mb-4">{{ daily_motivation.title }}</h3>
+                                <p class="lg:text-lg mb-6">{{ daily_motivation.content }}</p>
+                                {% if daily_motivation.author %}
+                                    <p class="text-right italic">— {{ daily_motivation.author }}</p>
+                                {% endif %}
+                            {% else %}
+                                <p class="text-gray-500 text-center py-8">No daily inspiration available for today.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right Column - Sidebar -->
+                <div class="space-y-8">
+                    <!-- Current Religion Info -->
+                    {% if current_religion %}
+                    <div class="glass-card p-4 lg:p-6" id="religion-info">
+                        <div class="flex items-center space-x-4 mb-4">
+                            {% if current_religion.icon %}
+                                <img src="{{ current_religion.icon.url }}" alt="{{ current_religion.title }}" class="w-12 h-12 lg:w-16 lg:h-16 rounded-full">
+                            {% endif %}
+                            <div>
+                                <h3 class="font-bold text-lg lg:text-xl">{{ current_religion.title }}</h3>
+                                <p class="text-gray-600 text-sm lg:text-base">{{ current_religion.denomination }}</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-700 mb-4 text-sm lg:text-base">{{ current_religion.description|truncatewords:30 }}</p>
+                        <div class="flex space-x-3">
+                            <button onclick="toggleFollowReligion({{ current_religion.id }})" 
+                                    class="flex-1 py-2 text-sm lg:text-base rounded-lg bg-gradient-to-r from-green-500 to-blue-500 text-white hover:shadow-lg transition">
+                                <i class="fas fa-heart mr-2"></i> 
+                                <span id="follow-text">
+                                    {% if user.is_authenticated and user_pref and current_religion in user_pref.followed_religions.all %}
+                                        Unfollow
+                                    {% else %}
+                                        Follow
+                                    {% endif %}
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Recent Scriptures -->
+                    <div class="glass-card p-4 lg:p-6">
+                        <h3 class="font-bold text-base lg:text-lg mb-4 flex items-center">
+                            <i class="fas fa-book-open mr-2"></i> Recent Scriptures
+                        </h3>
+                        <div class="space-y-4" id="recent-scriptures">
+                            {% for scripture in recent_scriptures %}
+                            <div class="p-4 rounded-lg bg-gradient-to-r from-green-50 to-blue-50 border border-green-100 scripture-card">
+                                <div class="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-2">
+                                    <h4 class="font-semibold text-sm lg:text-base">{{ scripture.title }}</h4>
+                                    <span class="text-xs px-2 py-1 rounded-full bg-green-100 text-green-800 w-fit">
+                                        {{ scripture.get_category_display }}
+                                    </span>
+                                </div>
+                                <p class="text-sm mt-2 text-gray-600 line-clamp-2">{{ scripture.content|truncatewords:20 }}</p>
+                                <button onclick="showScriptureDetail({{ scripture.id }})" class="text-blue-600 text-sm mt-2 hover:underline">
+                                    Read more
+                                </button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <button onclick="showTab('scriptures')" class="block w-full text-center mt-4 text-blue-600 hover:underline text-sm lg:text-base">
+                            View All Scriptures
+                        </button>
+                    </div>
+
+                    <!-- Upcoming Events -->
+                    <div class="glass-card p-4 lg:p-6">
+                        <h3 class="font-bold text-base lg:text-lg mb-4 flex items-center">
+                            <i class="fas fa-calendar-star mr-2"></i> Upcoming Events
+                        </h3>
+                        <div class="space-y-4" id="upcoming-events">
+                            {% for event in upcoming_events %}
+                            <div class="p-4 rounded-lg bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-100 event-card">
+                                <div class="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-2">
+                                    <h4 class="font-semibold text-sm lg:text-base">{{ event.title }}</h4>
+                                    <span class="text-xs px-2 py-1 rounded-full bg-purple-100 text-purple-800 w-fit">
+                                        {{ event.get_event_type_display }}
+                                    </span>
+                                </div>
+                                <p class="text-sm mt-2 text-gray-600">{{ event.start_time|date:"M d, Y H:i" }}</p>
+                                <p class="text-sm text-gray-500">{{ event.location }}</p>
+                                <button onclick="toggleAttendEvent({{ event.id }})" 
+                                        class="mt-2 px-4 py-1 text-sm rounded-lg bg-purple-500 text-white hover:bg-purple-600 transition">
+                                    {% if user in event.attendees.all %}Attending{% else %}Attend{% endif %}
+                                </button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <button onclick="showTab('events')" class="block w-full text-center mt-4 text-purple-600 hover:underline text-sm lg:text-base">
+                            View All Events
+                        </button>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="glass-card p-4 lg:p-6">
+                        <h3 class="font-bold text-base lg:text-lg mb-4">Community Stats</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="text-center p-3 lg:p-4 rounded-lg bg-blue-50">
+                                <div class="text-xl lg:text-2xl font-bold text-blue-600" id="stats-posts">{{ recent_posts|length }}</div>
+                                <div class="text-xs lg:text-sm text-gray-600">Posts Today</div>
+                            </div>
+                            <div class="text-center p-3 lg:p-4 rounded-lg bg-green-50">
+                                <div class="text-xl lg:text-2xl font-bold text-green-600" id="stats-scriptures">{{ recent_scriptures|length }}</div>
+                                <div class="text-xs lg:text-sm text-gray-600">Scriptures</div>
+                            </div>
+                            <div class="text-center p-3 lg:p-4 rounded-lg bg-purple-50">
+                                <div class="text-xl lg:text-2xl font-bold text-purple-600" id="stats-events">{{ upcoming_events|length }}</div>
+                                <div class="text-xs lg:text-sm text-gray-600">Upcoming Events</div>
+                            </div>
+                            <div class="text-center p-3 lg:p-4 rounded-lg bg-orange-50">
+                                <div class="text-xl lg:text-2xl font-bold text-orange-600" id="stats-followers">
+                                    {% if current_religion %}{{ current_religion.get_followers_count }}{% else %}0{% endif %}
+                                </div>
+                                <div class="text-xs lg:text-sm text-gray-600">Followers</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scriptures Tab -->
+        <div id="scriptures-tab" class="tab-content">
+            <div class="glass-card p-4 lg:p-6">
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6 gap-4">
+                    <h2 class="text-xl lg:text-2xl font-bold flex items-center">
+                        <i class="fas fa-book mr-3"></i> Scriptures
+                    </h2>
+                    <div class="flex flex-col lg:flex-row space-y-3 lg:space-y-0 lg:space-x-4 w-full lg:w-auto">
+                        <select id="scripture-category-filter" class="p-2 border rounded-lg text-sm lg:text-base" onchange="loadScriptures()">
+                            <option value="">All Categories</option>
+                            <option value="daily">Daily Verse</option>
+                            <option value="wisdom">Wisdom & Proverbs</option>
+                            <option value="story">Sacred Stories</option>
+                            <option value="prayer">Prayers</option>
+                            <option value="teaching">Teachings</option>
+                        </select>
+                        <input type="text" id="scripture-search" class="p-2 border rounded-lg text-sm lg:text-base" placeholder="Search scriptures..." 
+                               onkeyup="debounce(loadScriptures, 500)()">
+                        {% if user.is_authenticated %}
+                        <button onclick="showCreateScriptureModal()" class="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 text-sm lg:text-base">
+                            <i class="fas fa-plus mr-2"></i> Add Scripture
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div id="scriptures-container">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        {% for scripture in recent_scriptures %}
+                        <div class="p-4 lg:p-6 rounded-lg bg-gradient-to-br from-blue-50 to-green-50 border border-blue-100">
+                            <div class="flex flex-col lg:flex-row lg:justify-between lg:items-start mb-4 gap-2">
+                                <h3 class="text-lg lg:text-xl font-semibold">{{ scripture.title }}</h3>
+                                <span class="text-xs px-3 py-1 rounded-full bg-blue-100 text-blue-800 w-fit">
+                                    {{ scripture.get_category_display }}
+                                </span>
+                            </div>
+                            <p class="text-gray-700 mb-4 text-sm lg:text-base">{{ scripture.content|truncatewords:50 }}</p>
+                            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
+                                <button onclick="showScriptureDetail({{ scripture.id }})" class="text-blue-600 hover:text-blue-800 text-sm lg:text-base">
+                                    Read Full <i class="fas fa-arrow-right ml-1"></i>
+                                </button>
+                                <div class="flex items-center space-x-4">
+                                    <button onclick="likeScripture({{ scripture.id }})" class="flex items-center space-x-1 text-gray-500 hover:text-red-500">
+                                        <i class="far fa-heart {% if user in scripture.likes.all %}text-red-500 fas{% endif %}"></i>
+                                        <span class="text-sm">{{ scripture.like_count }}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div id="scriptures-loader" class="hidden text-center py-8">
+                    <div class="loader mx-auto"></div>
+                </div>
+                
+                <button id="load-more-scriptures" class="hidden w-full py-3 mt-6 bg-gray-100 hover:bg-gray-200 rounded-lg">
+                    Load More Scriptures
+                </button>
+            </div>
+        </div>
+
+        <!-- Events Tab -->
+        <div id="events-tab" class="tab-content">
+            <div class="glass-card p-4 lg:p-6">
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6 gap-4">
+                    <h2 class="text-xl lg:text-2xl font-bold flex items-center">
+                        <i class="fas fa-calendar-alt mr-3"></i> Events
+                    </h2>
+                    <div class="flex flex-col lg:flex-row space-y-3 lg:space-y-0 lg:space-x-4 w-full lg:w-auto">
+                        <select id="event-type-filter" class="p-2 border rounded-lg text-sm lg:text-base" onchange="loadEvents()">
+                            <option value="">All Types</option>
+                            <option value="worship">Worship Service</option>
+                            <option value="prayer">Prayer Meeting</option>
+                            <option value="study">Bible/Study Group</option>
+                            <option value="fellowship">Fellowship</option>
+                            <option value="outreach">Outreach/Mission</option>
+                            <option value="special">Special Event</option>
+                        </select>
+                        <select id="event-date-filter" class="p-2 border rounded-lg text-sm lg:text-base" onchange="loadEvents()">
+                            <option value="upcoming">Upcoming</option>
+                            <option value="ongoing">Ongoing</option>
+                            <option value="past">Past</option>
+                        </select>
+                        {% if user.is_authenticated %}
+                        <button onclick="showCreateEventModal()" class="px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 text-sm lg:text-base">
+                            <i class="fas fa-plus mr-2"></i> Create Event
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div id="events-container">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+                        {% for event in upcoming_events %}
+                        <div class="p-4 lg:p-6 rounded-lg bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-100">
+                            <div class="flex flex-col lg:flex-row lg:justify-between lg:items-start mb-4 gap-2">
+                                <h3 class="text-lg lg:text-xl font-semibold">{{ event.title }}</h3>
+                                <span class="text-xs px-3 py-1 rounded-full bg-purple-100 text-purple-800 w-fit">
+                                    {{ event.get_event_type_display }}
+                                </span>
+                            </div>
+                            <p class="text-gray-700 mb-4 text-sm lg:text-base">{{ event.description|truncatewords:30 }}</p>
+                            <div class="space-y-2 mb-4">
+                                <div class="flex items-center text-gray-600 text-sm lg:text-base">
+                                    <i class="fas fa-calendar-day mr-2"></i>
+                                    <span>{{ event.start_time|date:"M d, Y H:i" }}</span>
+                                </div>
+                                <div class="flex items-center text-gray-600 text-sm lg:text-base">
+                                    <i class="fas fa-map-marker-alt mr-2"></i>
+                                    <span>{{ event.location }}</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-3">
+                                <button onclick="toggleAttendEvent({{ event.id }})" 
+                                        class="px-4 py-2 rounded-lg {% if user in event.attendees.all %}bg-green-500{% else %}bg-purple-500{% endif %} text-white hover:opacity-90 text-sm lg:text-base">
+                                    {% if user in event.attendees.all %}Attending{% else %}Attend{% endif %}
+                                    <span id="event-attendee-count-{{ event.id }}" class="ml-2">{{ event.attendee_count }}</span>
+                                </button>
+                                {% if event.is_virtual %}
+                                <a href="{{ event.virtual_link }}" target="_blank" class="text-blue-600 hover:text-blue-800 text-sm lg:text-base">
+                                    <i class="fas fa-video mr-1"></i> Join Online
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div id="events-loader" class="hidden text-center py-8">
+                    <div class="loader mx-auto"></div>
+                </div>
+                
+                <button id="load-more-events" class="hidden w-full py-3 mt-6 bg-gray-100 hover:bg-gray-200 rounded-lg">
+                    Load More Events
+                </button>
+            </div>
+        </div>
+
+        <!-- Daily Tab -->
+        <div id="daily-tab" class="tab-content">
+            <div class="glass-card p-4 lg:p-6">
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6 gap-4">
+                    <h2 class="text-xl lg:text-2xl font-bold flex items-center">
+                        <i class="fas fa-sun text-yellow-500 mr-3"></i>Daily Inspiration
+                    </h2>
+                    <div class="flex items-center space-x-4">
+                        <button onclick="prevDay()" class="p-2 rounded-full bg-gray-100 hover:bg-gray-200">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <span id="current-date-display" class="text-base lg:text-lg font-semibold">{{ timezone.now|date:"F d, Y" }}</span>
+                        <button onclick="nextDay()" class="p-2 rounded-full bg-gray-100 hover:bg-gray-200">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="daily-content">
+                    {% if daily_motivation %}
+                    <div class="text-center max-w-3xl mx-auto">
+                        <h3 class="text-xl lg:text-2xl font-bold mb-6">{{ daily_motivation.title }}</h3>
+                        <div class="text-base lg:text-lg text-gray-700 leading-relaxed mb-8">
+                            {{ daily_motivation.content|linebreaks }}
+                        </div>
+                        {% if daily_motivation.author %}
+                        <p class="text-right italic text-gray-600">— {{ daily_motivation.author }}</p>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-12">
+                        <i class="fas fa-sun text-5xl text-yellow-300 mb-4"></i>
+                        <p class="text-gray-500 text-xl">No inspiration for today yet.</p>
+                        <p class="text-gray-400 mt-2">Check back later or explore other days.</p>
+                    </div>
+                    {% endif %}
+                </div>
+                
+                <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6" id="daily-history">
+                    <!-- Previous days will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modals -->
+    <div id="scripture-detail-modal" class="modal">
+        <div class="modal-content w-full max-w-4xl p-4 lg:p-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl lg:text-2xl font-bold" id="scripture-detail-title"></h2>
+                <button onclick="closeModal('scripture-detail-modal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <div id="scripture-detail-content" class="prose max-w-none text-sm lg:text-base"></div>
+            <div class="mt-6 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                <div class="flex items-center space-x-4">
+                    <button id="like-scripture-btn" onclick="likeScriptureDetail()" class="flex items-center space-x-2 px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200">
+                        <i class="far fa-heart"></i>
+                        <span id="scripture-like-count">0</span>
+                    </button>
+                </div>
+                <div class="text-sm text-gray-500" id="scripture-meta"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="create-scripture-modal" class="modal">
+        <div class="modal-content w-full max-w-2xl p-4 lg:p-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl lg:text-2xl font-bold">Add New Scripture</h2>
+                <button onclick="closeModal('create-scripture-modal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <form id="create-scripture-form">
+                <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 mb-2">Title</label>
+                        <input type="text" id="scripture-title" class="w-full p-3 border rounded-lg" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">Content</label>
+                        <textarea id="scripture-content" rows="6" class="w-full p-3 border rounded-lg" required></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-gray-700 mb-2">Category</label>
+                            <select id="scripture-category" class="w-full p-3 border rounded-lg">
+                                <option value="daily">Daily Verse</option>
+                                <option value="wisdom">Wisdom & Proverbs</option>
+                                <option value="story">Sacred Stories</option>
+                                <option value="prayer">Prayers</option>
+                                <option value="teaching">Teachings</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 mb-2">Tags (comma separated)</label>
+                            <input type="text" id="scripture-tags" class="w-full p-3 border rounded-lg">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-gray-700 mb-2">Chapter</label>
+                            <input type="text" id="scripture-chapter" class="w-full p-3 border rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 mb-2">Verse</label>
+                            <input type="text" id="scripture-verse" class="w-full p-3 border rounded-lg">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">Audio URL (Optional)</label>
+                        <input type="url" id="scripture-audio" class="w-full p-3 border rounded-lg">
+                    </div>
+                </div>
+                <div class="mt-6 flex flex-col lg:flex-row justify-end space-y-3 lg:space-y-0 lg:space-x-4">
+                    <button type="button" onclick="closeModal('create-scripture-modal')" class="px-6 py-2 border rounded-lg hover:bg-gray-50 w-full lg:w-auto">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-6 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 w-full lg:w-auto">
+                        Save Scripture
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="create-event-modal" class="modal">
+        <div class="modal-content w-full max-w-2xl p-4 lg:p-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl lg:text-2xl font-bold">Create New Event</h2>
+                <button onclick="closeModal('create-event-modal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <form id="create-event-form">
+                <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 mb-2">Event Title</label>
+                        <input type="text" id="event-title" class="w-full p-3 border rounded-lg" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 mb-2">Description</label>
+                        <textarea id="event-description" rows="4" class="w-full p-3 border rounded-lg" required></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-gray-700 mb-2">Event Type</label>
+                            <select id="event-type" class="w-full p-3 border rounded-lg">
+                                <option value="worship">Worship Service</option>
+                                <option value="prayer">Prayer Meeting</option>
+                                <option value="study">Bible/Study Group</option>
+                                <option value="fellowship">Fellowship</option>
+                                <option value="outreach">Outreach/Mission</option>
+                                <option value="special">Special Event</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 mb-2">Location</label>
+                            <input type="text" id="event-location" class="w-full p-3 border rounded-lg" required>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-gray-700 mb-2">Start Date & Time</label>
+                            <input type="datetime-local" id="event-start" class="w-full p-3 border rounded-lg" required>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 mb-2">End Date & Time</label>
+                            <input type="datetime-local" id="event-end" class="w-full p-3 border rounded-lg" required>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <input type="checkbox" id="event-virtual" class="h-5 w-5">
+                        <label class="text-gray-700">This is a virtual event</label>
+                    </div>
+                    <div id="virtual-link-container" class="hidden">
+                        <label class="block text-gray-700 mb-2">Virtual Meeting Link</label>
+                        <input type="url" id="event-virtual-link" class="w-full p-3 border rounded-lg" placeholder="https://meet.google.com/...">
+                    </div>
+                </div>
+                <div class="mt-6 flex flex-col lg:flex-row justify-end space-y-3 lg:space-y-0 lg:space-x-4">
+                    <button type="button" onclick="closeModal('create-event-modal')" class="px-6 py-2 border rounded-lg hover:bg-gray-50 w-full lg:w-auto">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-6 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 w-full lg:w-auto">
+                        Create Event
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Mobile Religion Selector Modal -->
+    <div id="mobile-religion-selector-modal" class="modal">
+        <div class="modal-content w-full max-w-md p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold">Select Religion</h2>
+                <button onclick="closeModal('mobile-religion-selector-modal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <div class="space-y-3 max-h-96 overflow-y-auto">
+                {% for religion in religions %}
+                <div class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 transition cursor-pointer mobile-religion-item" 
+                     data-religion-id="{{ religion.id }}" onclick="switchReligionMobile({{ religion.id }})">
+                    {% if religion.icon %}
+                        <img src="{{ religion.icon.url }}" alt="{{ religion.title }}" class="w-10 h-10 rounded-full">
+                    {% else %}
+                        <div class="w-10 h-10 rounded-full flex items-center justify-center" 
+                             style="background: {{ religion.primary_color|default:'#4CAF50' }}">
+                            <i class="fas fa-church text-white"></i>
+                        </div>
+                    {% endif %}
+                    <div>
+                        <div class="font-medium">{{ religion.title }}</div>
+                        <div class="text-xs text-gray-500">{{ religion.denomination }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    {% if user.is_authenticated %}
+    <div class="floating-btn" onclick="scrollToPost()">
+        <i class="fas fa-plus"></i>
+    </div>
+    {% endif %}
+
+    <script>
+        // Global variables
+        let currentReligionId = {% if current_religion %}{{ current_religion.id }}{% else %}null{% endif %};
+        let currentTab = 'feed';
+        let currentPage = {
+            posts: 1,
+            scriptures: 1,
+            events: 1
+        };
+        let debounceTimer;
+        let currentScriptureDetailId = null;
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEmojiPickers();
+            setupEventListeners();
+            updateStats();
+            setupReligionSelector();
+            updateMobileNav();
+        });
+        
+        // Setup religion selector
+        function setupReligionSelector() {
+            const religionSelector = document.getElementById('religion-selector');
+            const religionDropdown = document.getElementById('religion-dropdown');
+            const religionItems = document.querySelectorAll('.religion-item');
+            
+            // Toggle dropdown on button click
+            if (religionSelector) {
+                document.getElementById('religion-selector-btn').addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    religionDropdown.classList.toggle('hidden');
+                });
+                
+                // Handle religion selection
+                religionItems.forEach(item => {
+                    item.addEventListener('click', function() {
+                        const religionId = this.getAttribute('data-religion-id');
+                        switchReligion(religionId);
+                        religionDropdown.classList.add('hidden');
+                    });
+                });
+                
+                // Close dropdown when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (religionSelector && !religionSelector.contains(e.target)) {
+                        religionDropdown.classList.add('hidden');
+                    }
+                });
+            }
+        }
+        
+        // Mobile Navigation
+        function toggleMobileMenu() {
+            const overlay = document.querySelector('.mobile-menu-overlay');
+            const menu = document.querySelector('.mobile-menu');
+            overlay.classList.toggle('show');
+            menu.classList.toggle('show');
+        }
+        
+        function showReligionSelectorMobile() {
+            closeModal('mobile-religion-selector-modal');
+            openModal('mobile-religion-selector-modal');
+        }
+        
+        function switchReligionMobile(religionId) {
+            switchReligion(religionId);
+            closeModal('mobile-religion-selector-modal');
+        }
+        
+        function updateMobileNav() {
+            const mobileNavItems = document.querySelectorAll('.mobile-nav-item[data-tab]');
+            mobileNavItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('data-tab') === currentTab) {
+                    item.classList.add('active');
+                }
+            });
+        }
+        
+        // Tab Navigation
+        function showTab(tabName, mobileElement = null) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Remove active class from all mobile nav items
+            if (mobileElement) {
+                document.querySelectorAll('.mobile-nav-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                mobileElement.classList.add('active');
+            }
+            
+            // Show selected tab
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+            
+            // Add active class to desktop tab button if exists
+            const desktopBtn = document.querySelector(`.tab-btn[data-tab="${tabName}"]`);
+            if (desktopBtn) {
+                desktopBtn.classList.add('active');
+            }
+            
+            currentTab = tabName;
+            
+            // Update mobile nav
+            updateMobileNav();
+            
+            // Close mobile menu if open
+            if (window.innerWidth < 768) {
+                toggleMobileMenu();
+            }
+            
+            // Load data for the tab if needed
+            if (tabName === 'scriptures' && currentReligionId) {
+                loadScriptures();
+            } else if (tabName === 'events' && currentReligionId) {
+                loadEvents();
+            } else if (tabName === 'daily' && currentReligionId) {
+                loadDailyHistory();
+            }
+        }
+        
+        // Religion Switching - FIXED
+        async function switchReligion(religionId) {
+            try {
+                showNotification('Switching religion...', 'info');
+                
+                const response = await fetch(`/api/religion/switch/${religionId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCsrfToken(),
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({})
+                });
+                
+                const data = await response.json();
+                if (data.status === 'success') {
+                    currentReligionId = religionId;
+                    updateReligionDisplay(data.religion);
+                    showNotification(`Switched to ${data.religion.title}`, 'success');
+                    // Reload after a short delay to update content
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1000);
+                } else {
+                    showNotification(data.message || 'Error switching religion', 'error');
+                }
+            } catch (error) {
+                console.error('Error switching religion:', error);
+                showNotification('Error switching religion. Please try again.', 'error');
+            }
+        }
+        
+        function updateReligionDisplay(religion) {
+            const display = document.getElementById('current-religion-display');
+            if (display) {
+                display.innerHTML = `
+                    ${religion.icon_url ? `<img src="${religion.icon_url}" alt="${religion.title}" class="w-6 h-6 rounded-full inline-block mr-2">` : ''}
+                    <span class="font-medium">${religion.title}</span>
+                `;
+            }
+            
+            // Update mobile display
+            const mobileDisplay = document.getElementById('mobile-religion-display');
+            if (mobileDisplay) {
+                mobileDisplay.innerHTML = `
+                    ${religion.icon_url ? `<img src="${religion.icon_url}" alt="${religion.title}" class="w-10 h-10 rounded-full mr-3">` : ''}
+                    <div>
+                        <div class="font-medium">${religion.title}</div>
+                        <div class="text-sm text-gray-500">${religion.denomination}</div>
+                    </div>
+                `;
+            }
+        }
+        
+        // Post Creation - FIXED
+        async function createPost() {
+            const content = document.getElementById('post-content').value.trim();
+            const emoji = ''; // Can add emoji picker
+            const imageInput = document.getElementById('post-image');
+            
+            if (!content && !imageInput.files[0]) {
+                showNotification('Please add content or an image to your post.', 'error');
+                return;
+            }
+            
+            if (!currentReligionId) {
+                showNotification('Please select a religion first.', 'error');
+                return;
+            }
+            
+            showNotification('Creating post...', 'info');
+            
+            const formData = new FormData();
+            formData.append('content', content);
+            formData.append('emoji', emoji);
+            formData.append('religion_id', currentReligionId);
+            
+            if (imageInput.files[0]) {
+                formData.append('image', imageInput.files[0]);
+            }
+            
+            try {
+                const response = await fetch('/api/posts/create/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCsrfToken()
+                        // Don't set Content-Type for FormData, let browser set it
+                    },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                if (data.status === 'success') {
+                    // Clear form
+                    document.getElementById('post-content').value = '';
+                    document.getElementById('post-image').value = '';
+                    document.getElementById('post-image-preview').classList.add('hidden');
+                    
+                    // Add new post to feed
+                    addPostToFeed(data.post);
+                    
+                    // Update stats
+                    updateStats();
+                    
+                    showNotification('Post created successfully!', 'success');
+                    
+                    // Scroll to new post
+                    const newPost = document.getElementById(`post-${data.post.id}`);
+                    if (newPost) {
+                        newPost.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                } else {
+                    showNotification(data.message || 'Error creating post.', 'error');
+                }
+            } catch (error) {
+                console.error('Error creating post:', error);
+                showNotification('Error creating post. Please try again.', 'error');
+            }
+        }
+        
+        function addPostToFeed(post) {
+            const postsContainer = document.getElementById('posts-container');
+            const postHtml = `
+                <div class="glass-card post-card p-4 lg:p-6" id="post-${post.id}">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-r from-purple-400 to-pink-500 flex items-center justify-center text-white font-bold">
+                                ${post.user.initial}
+                            </div>
+                            <div>
+                                <div class="font-semibold">${post.user.username}</div>
+                                <div class="text-sm text-gray-500">${post.created_at}</div>
+                            </div>
+                        </div>
+                        ${post.emoji ? `<span class="text-2xl">${post.emoji}</span>` : ''}
+                    </div>
+                    
+                    <p class="mb-4">${post.content}</p>
+                    
+                    ${post.image_url ? `
+                    <div class="mb-4">
+                        <img src="${post.image_url}" alt="Post image" class="rounded-lg max-w-full h-auto">
+                    </div>` : ''}
+                    
+                    <div class="flex items-center space-x-6 text-gray-500">
+                        <button onclick="likePost(${post.id})" class="flex items-center space-x-2 hover:text-red-500">
+                            <i class="far fa-heart" id="post-heart-${post.id}"></i>
+                            <span id="post-like-count-${post.id}">${post.like_count}</span>
+                        </button>
+                        <button onclick="toggleComments(${post.id})" class="flex items-center space-x-2 hover:text-blue-500">
+                            <i class="far fa-comment"></i>
+                            <span id="post-comment-count-${post.id}">${post.comment_count}</span>
+                        </button>
+                    </div>
+                    
+                    <div id="comments-${post.id}" class="mt-4 hidden">
+                        <div id="comment-list-${post.id}"></div>
+                        
+                        {% if user.is_authenticated %}
+                        <div class="mt-3">
+                            <textarea id="comment-input-${post.id}" rows="2" 
+                                      class="w-full p-2 rounded border" placeholder="Add a comment..."></textarea>
+                            <button onclick="addComment(${post.id})" class="mt-2 px-4 py-1 bg-blue-500 text-white rounded hover:bg-blue-600">
+                                Comment
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            `;
+            
+            postsContainer.insertAdjacentHTML('afterbegin', postHtml);
+        }
+        
+        // Post Interactions
+        async function likePost(postId) {
+            try {
+                const response = await fetch(`/api/posts/${postId}/like/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCsrfToken(),
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                if (data.status === 'success') {
+                    const heartIcon = document.getElementById(`post-heart-${postId}`);
+                    const countElement = document.getElementById(`post-like-count-${postId}`);
+                    
+                    if (data.liked) {
+                        heartIcon.classList.remove('far');
+                        heartIcon.classList.add('fas', 'text-red-500');
+                        showNotification('Post liked!', 'success');
+                    } else {
+                        heartIcon.classList.remove('fas', 'text-red-500');
+                        heartIcon.classList.add('far');
+                        showNotification('Post unliked', 'info');
+                    }
+                    countElement.textContent = data.like_count;
+                }
+            } catch (error) {
+                console.error('Error liking post:', error);
+                showNotification('Error liking post', 'error');
+            }
+        }
+        
+        async function addComment(postId) {
+            const input = document.getElementById(`comment-input-${postId}`);
+            const content = input.value.trim();
+            
+            if (!content) {
+                showNotification('Please enter a comment', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/posts/${postId}/comment/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCsrfToken(),
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ content: content })
+                });
+                
+                const data = await response.json();
+                if (data.status === 'success') {
+                    const commentList = document.getElementById(`comment-list-${postId}`);
+                    const commentHtml = `
+                        <div class="mb-3 p-3 bg-white/50 rounded-lg">
+                            <div class="flex justify-between">
+                                <span class="font-medium">${data.comment.user}</span>
+                                <span class="text-sm text-gray-500">${data.comment.created_at}</span>
+                            </div>
+                            <p>${data.comment.content} ${data.comment.emoji || ''}</p>
+                        </div>
+                    `;
+                    commentList.insertAdjacentHTML('beforeend', commentHtml);
+                    
+                    // Update comment count
+                    const countElement = document.getElementById(`post-comment-count-${postId}`);
+                    countElement.textContent = parseInt(countElement.textContent) + 1;
+                    
+                    input.value = '';
+                    showNotification('Comment added!', 'success');
+                }
+            } catch (error) {
+                console.error('Error adding comment:', error);
+                showNotification('Error adding comment', 'error');
+            }
+        }
+        
+        function toggleComments(postId) {
+            const commentsDiv = document.getElementById(`comments-${postId}`);
+            commentsDiv.classList.toggle('hidden');
+        }
+        
+        // Religion Follow
+        async function toggleFollowReligion(religionId) {
+            try {
+                const isFollowing = document.getElementById('follow-text').textContent === 'Unfollow';
+                const action = isFollowing ? 'unfollow' : 'follow';
+                
+                const response = await fetch(`/api/religion/follow/${religionId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCsrfToken(),
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ action: action })
+                });
+                
+                const data = await response.json();
+                if (data.status === 'success') {
+                    document.getElementById('follow-text').textContent = data.is_following ? 'Unfollow' : 'Follow';
+                    document.getElementById('stats-followers').textContent = data.followers_count;
+                    
+                    showNotification(data.message || `Successfully ${data.is_following ? 'following' : 'unfollowed'}`, 'success');
+                }
+            } catch (error) {
+                console.error('Error following religion:', error);
+                showNotification('Error following religion', 'error');
+            }
+        }
+        
+        // Event Attendance
+        async function toggleAttendEvent(eventId) {
+            try {
+                const response = await fetch(`/api/events/${eventId}/attend/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCsrfToken(),
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                if (data.status === 'success') {
+                    const button = event.target.closest('button');
+                    const countElement = document.getElementById(`event-attendee-count-${eventId}`);
+                    
+                    if (button) {
+                        button.textContent = data.attending ? 'Attending' : 'Attend';
+                        button.className = data.attending ? 
+                            'px-4 py-2 rounded-lg bg-green-500 text-white hover:opacity-90 text-sm lg:text-base' :
+                            'px-4 py-2 rounded-lg bg-purple-500 text-white hover:opacity-90 text-sm lg:text-base';
+                    }
+                    
+                    if (countElement) {
+                        countElement.textContent = data.attendee_count;
+                    }
+                    
+                    showNotification(data.message || `Event ${data.attending ? 'attending' : 'not attending'}`, 'success');
+                }
+            } catch (error) {
+                console.error('Error attending event:', error);
+                showNotification('Error attending event', 'error');
+            }
+        }
+        
+        // Scripture Interactions
+        async function likeScripture(scriptureId) {
+            try {
+                const response = await fetch(`/api/scriptures/${scriptureId}/like/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCsrfToken(),
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const data = await response.json();
+                if (data.status === 'success') {
+                    showNotification(`Scripture ${data.liked ? 'liked' : 'unliked'}!`, 'success');
+                }
+            } catch (error) {
+                console.error('Error liking scripture:', error);
+                showNotification('Error liking scripture', 'error');
+            }
+        }
+        
+        async function likeScriptureDetail() {
+            if (!currentScriptureDetailId) return;
+            await likeScripture(currentScriptureDetailId);
+        }
+        
+        async function showScriptureDetail(scriptureId) {
+            try {
+                currentScriptureDetailId = scriptureId;
+                const response = await fetch(`/api/scriptures/${scriptureId}/`);
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    document.getElementById('scripture-detail-title').textContent = data.scripture.title;
+                    document.getElementById('scripture-detail-content').innerHTML = `
+                        <div class="prose max-w-none">
+                            <p class="text-lg leading-relaxed whitespace-pre-line">${data.scripture.content}</p>
+                            ${data.scripture.tags && data.scripture.tags.length > 0 ? `
+                                <div class="mt-4">
+                                    <strong>Tags:</strong> ${data.scripture.tags}
+                                </div>
+                            ` : ''}
+                            ${data.scripture.chapter ? `
+                                <div class="mt-2">
+                                    <strong>Chapter:</strong> ${data.scripture.chapter}
+                                </div>
+                            ` : ''}
+                            ${data.scripture.verse ? `
+                                <div class="mt-2">
+                                    <strong>Verse:</strong> ${data.scripture.verse}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                    document.getElementById('scripture-like-count').textContent = data.scripture.likes;
+                    document.getElementById('scripture-meta').innerHTML = `
+                        ${data.scripture.religion.title} • ${data.scripture.category} • ${data.scripture.created_at}
+                    `;
+                    
+                    openModal('scripture-detail-modal');
+                }
+            } catch (error) {
+                console.error('Error fetching scripture detail:', error);
+                showNotification('Error loading scripture details', 'error');
+            }
+        }
+        
+        // Load Data APIs
+        async function loadScriptures() {
+            if (!currentReligionId) {
+                showNotification('Please select a religion first.', 'error');
+                return;
+            }
+            
+            const category = document.getElementById('scripture-category-filter').value;
+            const search = document.getElementById('scripture-search').value;
+            
+            document.getElementById('scriptures-loader').classList.remove('hidden');
+            
+            try {
+                const response = await fetch(`/api/scriptures/religion/${currentReligionId}/?page=${currentPage.scriptures}&category=${category}&search=${search}`);
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    const container = document.getElementById('scriptures-container');
+                    if (currentPage.scriptures === 1) {
+                        container.innerHTML = '';
+                    }
+                    
+                    data.scriptures.forEach(scripture => {
+                        const scriptureHtml = `
+                            <div class="p-4 lg:p-6 rounded-lg bg-gradient-to-br from-blue-50 to-green-50 border border-blue-100">
+                                <div class="flex flex-col lg:flex-row lg:justify-between lg:items-start mb-4 gap-2">
+                                    <h3 class="text-lg lg:text-xl font-semibold">${scripture.title}</h3>
+                                    <span class="text-xs px-3 py-1 rounded-full bg-blue-100 text-blue-800 w-fit">
+                                        ${scripture.category}
+                                    </span>
+                                </div>
+                                <p class="text-gray-700 mb-4 text-sm lg:text-base">${scripture.content}</p>
+                                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3">
+                                    <button onclick="showScriptureDetail(${scripture.id})" class="text-blue-600 hover:text-blue-800 text-sm lg:text-base">
+                                        Read Full <i class="fas fa-arrow-right ml-1"></i>
+                                    </button>
+                                    <div class="flex items-center space-x-4">
+                                        <button onclick="likeScripture(${scripture.id})" class="flex items-center space-x-1 text-gray-500 hover:text-red-500">
+                                            <i class="far fa-heart ${scripture.is_liked ? 'text-red-500 fas' : ''}"></i>
+                                            <span class="text-sm">${scripture.likes}</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        container.insertAdjacentHTML('beforeend', scriptureHtml);
+                    });
+                    
+                    // Update load more button
+                    const loadMoreBtn = document.getElementById('load-more-scriptures');
+                    if (data.has_next) {
+                        loadMoreBtn.classList.remove('hidden');
+                        loadMoreBtn.onclick = () => {
+                            currentPage.scriptures++;
+                            loadScriptures();
+                        };
+                    } else {
+                        loadMoreBtn.classList.add('hidden');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading scriptures:', error);
+                showNotification('Error loading scriptures', 'error');
+            } finally {
+                document.getElementById('scriptures-loader').classList.add('hidden');
+            }
+        }
+        
+        async function loadEvents() {
+            if (!currentReligionId) {
+                showNotification('Please select a religion first.', 'error');
+                return;
+            }
+            
+            const type = document.getElementById('event-type-filter').value;
+            const dateFilter = document.getElementById('event-date-filter').value;
+            
+            document.getElementById('events-loader').classList.remove('hidden');
+            
+            try {
+                const response = await fetch(`/api/events/religion/${currentReligionId}/?page=${currentPage.events}&type=${type}&date_filter=${dateFilter}`);
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    const container = document.getElementById('events-container');
+                    if (currentPage.events === 1) {
+                        container.innerHTML = '';
+                    }
+                    
+                    data.events.forEach(event => {
+                        const eventHtml = `
+                            <div class="p-4 lg:p-6 rounded-lg bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-100">
+                                <div class="flex flex-col lg:flex-row lg:justify-between lg:items-start mb-4 gap-2">
+                                    <h3 class="text-lg lg:text-xl font-semibold">${event.title}</h3>
+                                    <span class="text-xs px-3 py-1 rounded-full bg-purple-100 text-purple-800 w-fit">
+                                        ${event.event_type}
+                                    </span>
+                                </div>
+                                <p class="text-gray-700 mb-4 text-sm lg:text-base">${event.description}</p>
+                                <div class="space-y-2 mb-4">
+                                    <div class="flex items-center text-gray-600 text-sm lg:text-base">
+                                        <i class="fas fa-calendar-day mr-2"></i>
+                                        <span>${event.start_time}</span>
+                                    </div>
+                                    <div class="flex items-center text-gray-600 text-sm lg:text-base">
+                                        <i class="fas fa-map-marker-alt mr-2"></i>
+                                        <span>${event.location}</span>
+                                    </div>
+                                </div>
+                                <div class="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-3">
+                                    <button onclick="toggleAttendEvent(${event.id})" 
+                                            class="px-4 py-2 rounded-lg ${event.is_attending ? 'bg-green-500' : 'bg-purple-500'} text-white hover:opacity-90 text-sm lg:text-base">
+                                        ${event.is_attending ? 'Attending' : 'Attend'}
+                                        <span id="event-attendee-count-${event.id}" class="ml-2">${event.attendees}</span>
+                                    </button>
+                                    ${event.is_virtual && event.virtual_link ? `
+                                    <a href="${event.virtual_link}" target="_blank" class="text-blue-600 hover:text-blue-800 text-sm lg:text-base">
+                                        <i class="fas fa-video mr-1"></i> Join Online
+                                    </a>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        `;
+                        container.insertAdjacentHTML('beforeend', eventHtml);
+                    });
+                    
+                    // Update load more button
+                    const loadMoreBtn = document.getElementById('load-more-events');
+                    if (data.has_next) {
+                        loadMoreBtn.classList.remove('hidden');
+                        loadMoreBtn.onclick = () => {
+                            currentPage.events++;
+                            loadEvents();
+                        };
+                    } else {
+                        loadMoreBtn.classList.add('hidden');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading events:', error);
+                showNotification('Error loading events', 'error');
+            } finally {
+                document.getElementById('events-loader').classList.add('hidden');
+            }
+        }
+        
+        // Daily Inspiration
+        async function loadDailyMotivation(date = null) {
+            if (!currentReligionId) {
+                showNotification('Please select a religion first.', 'error');
+                return;
+            }
+            
+            try {
+                const url = date ? 
+                    `/api/daily/${currentReligionId}/?date=${date}` :
+                    `/api/daily/${currentReligionId}/`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    const container = document.getElementById('daily-content');
+                    const dateDisplay = document.getElementById('current-date-display');
+                    
+                    dateDisplay.textContent = new Date(data.current_date).toLocaleDateString('en-US', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+                    
+                    if (data.motivation) {
+                        container.innerHTML = `
+                            <div class="text-center max-w-3xl mx-auto">
+                                <h3 class="text-xl lg:text-2xl font-bold mb-6">${data.motivation.title}</h3>
+                                <div class="text-base lg:text-lg text-gray-700 leading-relaxed mb-8 whitespace-pre-line">
+                                    ${data.motivation.content}
+                                </div>
+                                ${data.motivation.author ? `<p class="text-right italic text-gray-600">— ${data.motivation.author}</p>` : ''}
+                            </div>
+                        `;
+                    } else {
+                        container.innerHTML = `
+                            <div class="text-center py-12">
+                                <i class="fas fa-sun text-5xl text-yellow-300 mb-4"></i>
+                                <p class="text-gray-500 text-xl">No inspiration for this day.</p>
+                                <p class="text-gray-400 mt-2">Check another day or come back later.</p>
+                            </div>
+                        `;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading daily motivation:', error);
+                showNotification('Error loading daily inspiration', 'error');
+            }
+        }
+        
+        async function loadDailyHistory() {
+            if (!currentReligionId) {
+                showNotification('Please select a religion first.', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/daily/${currentReligionId}/history/`);
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    const container = document.getElementById('daily-history');
+                    container.innerHTML = '';
+                    
+                    data.history.forEach(day => {
+                        const dayHtml = `
+                            <div class="p-4 rounded-lg bg-gradient-to-br from-yellow-50 to-orange-50 border border-yellow-100 cursor-pointer hover:shadow-md transition"
+                                 onclick="loadDailyMotivation('${day.date}')">
+                                <div class="text-sm text-gray-500 mb-2">${day.formatted_date}</div>
+                                <h4 class="font-semibold mb-2">${day.title}</h4>
+                                <p class="text-sm text-gray-600 line-clamp-3">${day.excerpt}</p>
+                            </div>
+                        `;
+                        container.insertAdjacentHTML('beforeend', dayHtml);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading daily history:', error);
+            }
+        }
+        
+        function prevDay() {
+            const currentDate = document.getElementById('current-date-display').textContent;
+            const date = new Date(currentDate || new Date());
+            date.setDate(date.getDate() - 1);
+            loadDailyMotivation(date.toISOString().split('T')[0]);
+        }
+        
+        function nextDay() {
+            const currentDate = document.getElementById('current-date-display').textContent;
+            const date = new Date(currentDate || new Date());
+            date.setDate(date.getDate() + 1);
+            loadDailyMotivation(date.toISOString().split('T')[0]);
+        }
+        
+        // Modal Functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('show');
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+        
+        function showCreateScriptureModal() {
+            openModal('create-scripture-modal');
+        }
+        
+        function showCreateEventModal() {
+            openModal('create-event-modal');
+            // Show/hide virtual link based on checkbox
+            document.getElementById('event-virtual').addEventListener('change', function() {
+                document.getElementById('virtual-link-container').classList.toggle('hidden', !this.checked);
+            });
+        }
+        
+        // Form Submissions
+        document.getElementById('create-scripture-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!currentReligionId) {
+                showNotification('Please select a religion first.', 'error');
+                return;
+            }
+            
+            const scriptureData = {
+                religion_id: currentReligionId,
+                title: document.getElementById('scripture-title').value,
+                content: document.getElementById('scripture-content').value,
+                category: document.getElementById('scripture-category').value,
+                tags: document.getElementById('scripture-tags').value,
+                chapter: document.getElementById('scripture-chapter').value,
+                verse: document.getElementById('scripture-verse').value,
+                audio_url: document.getElementById('scripture-audio').value
+            };
+            
+            try {
+                showNotification('Creating scripture...', 'info');
+                
+                const response = await fetch('/api/scriptures/create/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCsrfToken(),
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(scriptureData)
+                });
+                
+                const data = await response.json();
+                if (data.status === 'success') {
+                    closeModal('create-scripture-modal');
+                    // Clear form
+                    this.reset();
+                    // Reload scriptures
+                    currentPage.scriptures = 1;
+                    loadScriptures();
+                    // Update stats
+                    updateStats();
+                    showNotification('Scripture created successfully!', 'success');
+                } else {
+                    showNotification(data.message || 'Error creating scripture.', 'error');
+                }
+            } catch (error) {
+                console.error('Error creating scripture:', error);
+                showNotification('Error creating scripture. Please try again.', 'error');
+            }
+        });
+        
+        document.getElementById('create-event-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!currentReligionId) {
+                showNotification('Please select a religion first.', 'error');
+                return;
+            }
+            
+            const eventData = {
+                religion_id: currentReligionId,
+                title: document.getElementById('event-title').value,
+                description: document.getElementById('event-description').value,
+                event_type: document.getElementById('event-type').value,
+                location: document.getElementById('event-location').value,
+                start_time: document.getElementById('event-start').value,
+                end_time: document.getElementById('event-end').value,
+                is_virtual: document.getElementById('event-virtual').checked,
+                virtual_link: document.getElementById('event-virtual').checked ? 
+                              document.getElementById('event-virtual-link').value : ''
+            };
+            
+            try {
+                showNotification('Creating event...', 'info');
+                
+                const response = await fetch('/api/events/create/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': getCsrfToken(),
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(eventData)
+                });
+                
+                const data = await response.json();
+                if (data.status === 'success') {
+                    closeModal('create-event-modal');
+                    // Clear form
+                    this.reset();
+                    // Reload events
+                    currentPage.events = 1;
+                    loadEvents();
+                    // Update stats
+                    updateStats();
+                    showNotification('Event created successfully!', 'success');
+                } else {
+                    showNotification(data.message || 'Error creating event.', 'error');
+                }
+            } catch (error) {
+                console.error('Error creating event:', error);
+                showNotification('Error creating event. Please try again.', 'error');
+            }
+        });
+        
+        // Utility Functions
+        function debounce(func, wait) {
+            return function executedFunction(...args) {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => func.apply(this, args), wait);
+            };
+        }
+        
+        function scrollToPost() {
+            document.getElementById('post-content').scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+        }
+        
+        function previewImage(input, type) {
+            const preview = document.getElementById(`${type}-preview`);
+            const previewDiv = document.getElementById(`${type}-image-preview`);
+            
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    previewDiv.classList.remove('hidden');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+        
+        function removeImage(type) {
+            document.getElementById(`${type}-image`).value = '';
+            document.getElementById(`${type}-image-preview`).classList.add('hidden');
+        }
+        
+        async function updateStats() {
+            if (!currentReligionId) return;
+            
+            try {
+                const response = await fetch(`/api/religion/${currentReligionId}/stats/`);
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    document.getElementById('stats-posts').textContent = data.stats.posts_count;
+                    document.getElementById('stats-scriptures').textContent = data.stats.scriptures_count;
+                    document.getElementById('stats-events').textContent = data.stats.events_count;
+                    document.getElementById('stats-followers').textContent = data.stats.followers_count;
+                    
+                    // Update follow button
+                    const followText = document.getElementById('follow-text');
+                    if (followText) {
+                        followText.textContent = data.stats.is_following ? 'Unfollow' : 'Follow';
+                    }
+                }
+            } catch (error) {
+                console.error('Error updating stats:', error);
+            }
+        }
+        
+        function initializeEmojiPickers() {
+            const emojis = ['🙏', '✨', '❤️', '😊', '🌟', '🕊️', '🙌', '💫', '😇', '🌈', '☮️', '☪️', '✝️', '☸️', '✡️', '🕉️'];
+            
+            document.querySelectorAll('.emoji-picker').forEach(picker => {
+                if (!picker.innerHTML) {
+                    emojis.forEach(emoji => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'emoji-btn';
+                        btn.textContent = emoji;
+                        btn.onclick = () => {
+                            const textarea = picker.closest('form').querySelector('textarea');
+                            if (textarea) {
+                                textarea.value += emoji;
+                                picker.classList.remove('show');
+                            }
+                        };
+                        picker.appendChild(btn);
+                    });
+                }
+            });
+        }
+        
+        function toggleEmojiPicker(type) {
+            const picker = document.getElementById(`${type}-emoji-picker`);
+            picker.classList.toggle('show');
+        }
+        
+        // Helper function to get CSRF token
+        function getCsrfToken() {
+            // Try to get from cookie
+            const cookieValue = document.cookie
+                .split('; ')
+                .find(row => row.startsWith('csrftoken='))
+                ?.split('=')[1];
+            
+            // If not in cookie, try to get from hidden input
+            if (!cookieValue) {
+                const csrfInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
+                if (csrfInput) {
+                    return csrfInput.value;
+                }
+            }
+            
+            return cookieValue || '';
+        }
+        
+        // Show notification function
+        function showNotification(message, type = 'info') {
+            // Remove existing notifications
+            document.querySelectorAll('.notification').forEach(n => n.remove());
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Remove after animation
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 3000);
+        }
+        
+        function setupEventListeners() {
+            // Close modals on outside click
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        this.classList.remove('show');
+                    }
+                });
+            });
+            
+            // Close emoji picker when clicking outside
+            document.addEventListener('click', function(event) {
+                if (!event.target.closest('.emoji-picker') && !event.target.closest('.fa-smile')) {
+                    document.querySelectorAll('.emoji-picker').forEach(picker => {
+                        picker.classList.remove('show');
+                    });
+                }
+            });
+            
+            // Escape key to close modals
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal').forEach(modal => {
+                        modal.classList.remove('show');
+                    });
+                    // Also close mobile menu
+                    const menu = document.querySelector('.mobile-menu');
+                    const overlay = document.querySelector('.mobile-menu-overlay');
+                    if (menu.classList.contains('show')) {
+                        menu.classList.remove('show');
+                        overlay.classList.remove('show');
+                    }
+                }
+            });
+            
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                // Update any responsive elements if needed
+            });
+        }
+        
+        // Make functions globally available
+        window.toggleMobileMenu = toggleMobileMenu;
+        window.showReligionSelectorMobile = showReligionSelectorMobile;
+        window.switchReligionMobile = switchReligionMobile;
+        window.showTab = showTab;
+        window.showScriptureDetail = showScriptureDetail;
+        window.likeScripture = likeScripture;
+        window.toggleAttendEvent = toggleAttendEvent;
+        window.likePost = likePost;
+        window.addComment = addComment;
+        window.toggleComments = toggleComments;
+        window.toggleFollowReligion = toggleFollowReligion;
+        window.createPost = createPost;
+        window.showCreateScriptureModal = showCreateScriptureModal;
+        window.showCreateEventModal = showCreateEventModal;
+        window.prevDay = prevDay;
+        window.nextDay = nextDay;
+        window.scrollToPost = scrollToPost;
+    </script>
+</body>
+</html>

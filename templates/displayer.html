@@ -1,0 +1,398 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<style>
+  .cyber-section {
+    background: #0a0a12;
+    color: #fff;
+    border-radius: 12px;
+    padding: 2rem;
+    margin: 2rem auto;
+    position: relative;
+    z-index: 1;
+  }
+  .cyber-section h2 {
+    font-size: 1.8rem;
+    color: #ff00ff;
+    text-shadow: 0 0 10px #ff00ff, 0 0 20px #ff00ff;
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .btn-showall {
+    background: #00f5ff;
+    color: #05010a;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s ease;
+    text-transform: uppercase;
+    font-size: 14px;
+  }
+  .btn-showall:hover {
+    background: #ff00ff;
+    color: #fff;
+    box-shadow: 0 0 15px #ff00ff, 0 0 25px #00f5ff;
+  }
+  .btn-view-app {
+    background: #00ff88;
+    color: #05010a;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s ease;
+    text-transform: uppercase;
+    font-size: 14px;
+    margin-left: 10px;
+  }
+  .btn-view-app:hover {
+    background: #00ffaa;
+    color: #fff;
+    box-shadow: 0 0 15px #00ff88, 0 0 25px #00ffaa;
+  }
+  .card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    overflow: hidden;
+    backdrop-filter: blur(5px);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    color: #fff;
+    padding: 1rem;
+  }
+  .card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 0 20px #00f5ff, 0 0 40px #ff00ff;
+  }
+  .media-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    padding: 0.5rem;
+    text-align: center;
+    cursor: pointer;
+    position: relative;
+  }
+  .thumb-video, .thumb-img {
+    width: 100%;
+    border-radius: 8px;
+    display: block;
+  }
+  .play-badge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2rem;
+    color: #ff00ff;
+    text-shadow: 0 0 10px #ff00ff;
+    pointer-events: none;
+  }
+
+  /* MODAL */
+  #mediaModal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(10, 10, 18, 0.95);
+    justify-content: center;
+    align-items: center;
+  }
+  #modalContent {
+    max-width: 80%;
+    max-height: 80%;
+    margin: auto;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    background: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #modalContent video,
+  #modalContent img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;  /* ✅ prevents cutting */
+    display: block;
+  }
+  .close-modal, .prev-btn, .next-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 2rem;
+    color: #ff00ff;
+    cursor: pointer;
+    text-shadow: 0 0 10px #ff00ff;
+    user-select: none;
+  }
+  .close-modal { top: 10px; right: 20px; transform: none; }
+  .prev-btn { left: 10px; }
+  .next-btn { right: 10px; }
+</style>
+
+<div class="container cyber-section">
+  <h2 class="mb-4 text-capitalize">
+    {{ section }}
+    <div>
+      {% if section == "reels" %}
+        <a href="{% url 'youtube_videos' %}">
+          <button class="btn-showall">Show All</button>
+        </a>
+      {% elif section == "hostels" %}
+        <a href="{% url 'hostels_main' %}">
+          <button class="btn-view-app">View on App</button>
+        </a>
+      {% endif %}
+    </div>
+  </h2>
+
+  {% if items %}
+  <div class="row">
+    {% for item in items %}
+      <div class="col-md-4 mb-3">
+        <div class="card shadow-sm h-100 d-flex flex-column">
+
+          <div class="card-body d-flex flex-column justify-content-between">
+
+            {# ================== REELS ================== #}
+            {% if section == "reels" and item.video %}
+              <div class="media-card mb-2" onclick="openModal({{ forloop.counter0 }})">
+                <video class="thumb-video w-100" src="{{ item.video.url }}" preload="metadata" muted playsinline></video>
+                <span class="play-badge">▶</span>
+                <p class="mt-2 mb-0 text-truncate">{{ item.video.title }}</p>
+              </div>
+
+            {# ================== MEMOS ================== #}
+            {% elif section == "memos" %}
+              <h5 class="card-title">{{ item.title }}</h5>
+              {% if item.description %}
+                <p class="card-text">{{ item.description|truncatewords:20 }}</p>
+              {% endif %}
+              {% if item.file %}
+                <a href="{{ item.file.url }}" target="_blank" class="btn btn-outline-primary mt-2">📄 View PDF</a>
+              {% else %}
+                <p class="text-muted mb-0">No file available</p>
+              {% endif %}
+
+            {# ================== NEWS ================== #}
+            {% elif section == "news" %}
+              <h5 class="card-title">{{ item.title }}</h5>
+              {% if item.description %}
+                <p class="card-text">{{ item.description|truncatewords:20 }}</p>
+              {% endif %}
+
+              {% if item.media %}
+                {% if item.is_video|default:False %}
+                  <div class="media-card mb-2" onclick="openModal({{ forloop.counter0 }})">
+                    <video class="thumb-video w-100" src="{{ item.media.url }}" preload="metadata" muted playsinline></video>
+                    <span class="play-badge">▶</span>
+                  </div>
+                {% else %}
+                  <div class="media-card mb-2" onclick="openModal({{ forloop.counter0 }})">
+                    <img class="thumb-img w-100" src="{{ item.media.url }}" alt="{{ item.title }}">
+                  </div>
+                {% endif %}
+              {% elif item.video %}
+                <div class="media-card mb-2" onclick="openModal({{ forloop.counter0 }})">
+                  <video class="thumb-video w-100" src="{{ item.video.url }}" preload="metadata" muted playsinline></video>
+                  <span class="play-badge">▶</span>
+                </div>
+              {% elif item.image %}
+                <div class="media-card mb-2" onclick="openModal({{ forloop.counter0 }})">
+                  <img class="thumb-img w-100" src="{{ item.image.url }}" alt="{{ item.title }}">
+                </div>
+              {% else %}
+                <p class="text-muted mb-0">No media available</p>
+              {% endif %}
+
+            {# ================== HOSTELS ================== #}
+            {% elif section == "hostels" %}
+              <h5 class="card-title">{{ item.name|default_if_none:"" }}</h5>
+              {% if item.description %}
+                <p class="card-text">{{ item.description|truncatewords:20 }}</p>
+              {% endif %}
+              {% if item.address %}
+                <p class="card-text"><small>📍 {{ item.address|truncatewords:10 }}</small></p>
+              {% endif %}
+              {% if item.price %}
+                <p class="card-text"><strong>💰 {{ item.price }}</strong></p>
+              {% endif %}
+              
+              {% if item.image %}
+                <div class="media-card mb-2" onclick="openModal({{ forloop.counter0 }})">
+                  <img class="thumb-img w-100" src="{{ item.image.url }}" alt="{{ item.name }}">
+                </div>
+              {% else %}
+                <p class="text-muted mb-0">No image available</p>
+              {% endif %}
+              
+              <a href="{% url 'hostels_main' %}" class="btn btn-view-app mt-2">View Details on App</a>
+
+            {# ================== OTHER SECTIONS (MUSIC, ADS) ================== #}
+            {% else %}
+              <h5 class="card-title">{{ item.title|default_if_none:"" }}</h5>
+              {% if item.description %}
+                <p class="card-text">{{ item.description|truncatewords:20 }}</p>
+              {% endif %}
+
+              {% if item.image %}
+                <div class="media-card mb-2" onclick="openModal({{ forloop.counter0 }})">
+                  <img class="thumb-img w-100" src="{{ item.image.url }}" alt="{{ item.title }}">
+                </div>
+              {% elif item.video %}
+                <div class="media-card mb-2" onclick="openModal({{ forloop.counter0 }})">
+                  <video class="thumb-video w-100" src="{{ item.video.url }}" preload="metadata" muted playsinline></video>
+                  <span class="play-badge">▶</span>
+                </div>
+              {% elif item.audio_file %}
+                <div class="media-card mb-2">
+                  <audio class="w-100" controls>
+                    <source src="{{ item.audio_file.url }}" type="audio/mpeg">
+                    Your browser does not support the audio element.
+                  </audio>
+                </div>
+              {% else %}
+                <p class="text-muted mb-0">No media available</p>
+              {% endif %}
+            {% endif %}
+
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>No content found in {{ section }}</p>
+{% endif %}
+
+
+</div>
+
+<!-- MODAL -->
+<div id="mediaModal">
+  <span class="close-modal" onclick="closeModal()">&times;</span>
+  <span class="prev-btn" onclick="prevMedia()">&#10094;</span>
+  <span class="next-btn" onclick="nextMedia()">&#10095;</span>
+  <div id="modalContent">
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+  const modalItems = [
+    {% for item in items %}
+      {% if section == "reels" and item.video %}
+        {url: "{{ item.video.url }}", type: "video", title: "{{ item.video.title|escapejs }}"},
+      {% elif section == "news" and item.media %}
+        {% if item.is_video|default:False %}
+          {url: "{{ item.media.url }}", type: "video", title: "{{ item.title|escapejs }}"},
+        {% else %}
+          {url: "{{ item.media.url }}", type: "image", title: "{{ item.title|escapejs }}"},
+        {% endif %}
+      {% elif section == "news" and item.video %}
+        {url: "{{ item.video.url }}", type: "video", title: "{{ item.title|escapejs }}"},
+      {% elif section == "news" and item.image %}
+        {url: "{{ item.image.url }}", type: "image", title: "{{ item.title|escapejs }}"},
+      {% elif section == "hostels" and item.image %}
+        {url: "{{ item.image.url }}", type: "image", title: "{{ item.name|escapejs }}"},
+      {% elif item.video %}
+        {url: "{{ item.video.url }}", type: "video", title: "{{ item.title|escapejs }}"},
+      {% elif item.image %}
+        {url: "{{ item.image.url }}", type: "image", title: "{{ item.title|escapejs }}"},
+      {% else %}
+        null,
+      {% endif %}
+    {% endfor %}
+  ];
+
+  let currentIndex = 0;
+
+  function openModal(index) {
+    currentIndex = index;
+    if (!modalItems[currentIndex]) {
+      const ni = findNextIndex(+1);
+      if (ni < 0) return;
+      currentIndex = ni;
+    }
+    showMedia(currentIndex);
+    document.getElementById('mediaModal').style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('mediaModal').style.display = 'none';
+    document.getElementById('modalBody').innerHTML = '';
+  }
+
+  function showMedia(index) {
+    const item = modalItems[index];
+    const modalBody = document.getElementById('modalBody');
+    modalBody.innerHTML = '';
+    if (!item) return false;
+
+    if (item.type === 'video') {
+      const vid = document.createElement('video');
+      vid.src = item.url;
+      vid.controls = true;
+      vid.autoplay = true;
+      modalBody.appendChild(vid);
+    } else {
+      const img = document.createElement('img');
+      img.src = item.url;
+      img.alt = item.title || '';
+      modalBody.appendChild(img);
+    }
+    return true;
+  }
+
+  function findNextIndex(direction) {
+    if (!modalItems.length) return -1;
+    let i = currentIndex;
+    for (let step = 0; step < modalItems.length; step++) {
+      i = (i + direction + modalItems.length) % modalItems.length;
+      if (modalItems[i]) return i;
+    }
+    return -1;
+  }
+
+  function nextMedia() {
+    const ni = findNextIndex(+1);
+    if (ni >= 0) {
+      currentIndex = ni;
+      showMedia(currentIndex);
+    }
+  }
+
+  function prevMedia() {
+    const pi = findNextIndex(-1);
+    if (pi >= 0) {
+      currentIndex = pi;
+      showMedia(currentIndex);
+    }
+  }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', function(e) {
+    const open = document.getElementById('mediaModal').style.display === 'flex';
+    if (!open) return;
+    if (e.key === 'ArrowRight') nextMedia();
+    if (e.key === 'ArrowLeft') prevMedia();
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // Close on backdrop click
+  document.getElementById('mediaModal').addEventListener('click', function(e) {
+    if (e.target.id === 'mediaModal') closeModal();
+  });
+</script>
+{% endblock %}

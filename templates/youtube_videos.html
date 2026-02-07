@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Reels</title>
+  <style>
+    /* ===== RESET ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem;
+      background: #05010a;
+      color: #fff;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    h1 {
+      margin-bottom: 1.5rem;
+      font-size: 2rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      z-index: 2;
+      color: #ff00ff;
+      text-shadow: 0 0 10px #ff00ff, 0 0 20px #ff00ff;
+    }
+
+    /* ===== VIDEO GRID ===== */
+    .video-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      z-index: 2;
+      position: relative;
+      width: 100%;
+      max-width: 1400px;
+    }
+
+    .video-card {
+      flex: 1 1 250px; /* grows/shrinks, minimum 250px */
+      max-width: 320px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      overflow: hidden;
+      backdrop-filter: blur(5px);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .video-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 0 25px #00f5ff, 0 0 50px #ff00ff;
+    }
+
+    .video-card img {
+      width: 100%;
+      display: block;
+      object-fit: cover;
+      border-bottom: 2px solid rgba(255,255,255,0.1);
+    }
+
+    .video-card p {
+      padding: 10px;
+      font-size: 14px;
+      line-height: 1.4;
+      text-align: center;
+      flex-grow: 1;
+    }
+
+    /* ===== ANIMATED BACKGROUND LINES ===== */
+    .lines {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .line {
+      position: absolute;
+      background: transparent;
+      box-shadow: 0 0 15px 4px;
+    }
+
+    .neon-blue   { background: #00f5ff; box-shadow: 0 0 15px #00f5ff, 0 0 40px #00f5ff; }
+    .neon-pink   { background: #ff00ff; box-shadow: 0 0 15px #ff00ff, 0 0 40px #ff00ff; }
+    .neon-purple { background: #a020f0; box-shadow: 0 0 15px #a020f0, 0 0 40px #a020f0; }
+
+    .line.v {
+      width: 4px;
+      height: 120%;
+      animation: moveV 6s linear infinite;
+    }
+
+    .line.h {
+      height: 4px;
+      width: 120%;
+      animation: moveH 8s linear infinite;
+    }
+
+    @keyframes moveV {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(100%); }
+    }
+
+    @keyframes moveH {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .video-card {
+        flex: 1 1 45%;
+      }
+    }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 1.5rem; }
+      .video-card {
+        flex: 1 1 90%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Reels</h1>
+
+  <div class="video-grid">
+    {% for video in videos %}
+      <div class="video-card">
+        <a href="https://www.youtube.com/watch?v={{ video.videoId }}" target="_blank">
+          <img src="{{ video.thumbnail }}" alt="{{ video.title }}">
+        </a>
+        <p>{{ video.title }}</p>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Animated Neon Background -->
+  <div class="lines">
+    <div class="line v neon-blue"   style="left:10%; animation-delay:0s;"></div>
+    <div class="line v neon-pink"   style="left:30%; animation-delay:2s;"></div>
+    <div class="line v neon-purple" style="left:50%; animation-delay:4s;"></div>
+    <div class="line v neon-blue"   style="left:70%; animation-delay:6s;"></div>
+    <div class="line v neon-pink"   style="left:90%; animation-delay:1s;"></div>
+
+    <div class="line h neon-purple" style="top:20%; animation-delay:0s;"></div>
+    <div class="line h neon-blue"   style="top:40%; animation-delay:3s;"></div>
+    <div class="line h neon-pink"   style="top:60%; animation-delay:6s;"></div>
+    <div class="line h neon-purple" style="top:80%; animation-delay:1s;"></div>
+  </div>
+</body>
+</html>

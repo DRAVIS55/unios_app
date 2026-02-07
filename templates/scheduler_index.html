@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Scheduler</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --primary-color: #00adb5;
+            --primary-hover: #06d6a0;
+            --bg-primary: #121212;
+            --bg-secondary: #1e1e1e;
+            --bg-tertiary: #2a2a2a;
+            --text-primary: #f0f0f0;
+            --text-secondary: #cccccc;
+            --border-color: #333;
+            --shadow-color: rgba(0, 0, 0, 0.5);
+            --nav-height: 60px;
+            --mobile-nav-height: 70px;
+            --success-color: #06d6a0;
+            --error-color: #ef476f;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f8f9fa;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f0f0f0;
+            --text-primary: #212529;
+            --text-secondary: #495057;
+            --border-color: #dee2e6;
+            --shadow-color: rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding-bottom: var(--mobile-nav-height);
+            position: relative;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px var(--shadow-color);
+        }
+
+        .theme-toggle:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: rotate(30deg);
+        }
+
+        /* Desktop Navigation */
+        .desktop-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--nav-height);
+            background: var(--bg-secondary);
+            box-shadow: 0 2px 15px var(--shadow-color);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-decoration: none;
+            margin-right: auto;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-link {
+            color: var(--text-primary);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-link:hover {
+            background: var(--bg-tertiary);
+            color: var(--primary-color);
+        }
+
+        .nav-link.logout {
+            color: var(--error-color);
+            font-weight: 600;
+        }
+
+        /* Mobile Navigation */
+        .mobile-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: var(--mobile-nav-height);
+            background: var(--bg-secondary);
+            box-shadow: 0 -2px 15px var(--shadow-color);
+            z-index: 1000;
+            display: none;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0.5rem;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-secondary);
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            flex: 1;
+            max-width: 80px;
+        }
+
+        .nav-item.active,
+        .nav-item:hover {
+            color: var(--primary-color);
+            background: var(--bg-tertiary);
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-label {
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        .main-content {
+            min-height: calc(100vh - var(--nav-height) - var(--mobile-nav-height));
+            padding: 2rem;
+            margin-top: var(--nav-height);
+        }
+
+        .container-fluid {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        h1,
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            margin-top: 2rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        /* Form Styles */
+        .form-box {
+            background: var(--bg-secondary);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px var(--shadow-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        input,
+        select,
+        button {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            border: 2px solid var(--border-color);
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 173, 181, 0.1);
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0.875rem 2rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            grid-column: 1 / -1;
+            justify-self: start;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 173, 181, 0.3);
+        }
+
+        .toggle-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.875rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 2rem auto;
+            display: block;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px var(--shadow-color);
+        }
+
+        table {
+            width: 100%;
+            min-width: 600px;
+            border-collapse: collapse;
+            background: var(--bg-secondary);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        thead {
+            background: var(--primary-color);
+        }
+
+        th {
+            color: white;
+            font-weight: 600;
+            padding: 1rem;
+            text-align: left;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border-color);
+            transition: background-color 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: var(--bg-tertiary);
+        }
+
+        td {
+            padding: 1rem;
+            color: var(--text-primary);
+        }
+
+        /* Message Styles */
+        .message-container {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            z-index: 1002;
+            max-width: 400px;
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            background: var(--bg-secondary);
+            border-left: 4px solid var(--primary-color);
+            box-shadow: 0 5px 15px var(--shadow-color);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .alert.success {
+            border-left-color: var(--success-color);
+        }
+
+        .alert.error {
+            border-left-color: var(--error-color);
+        }
+
+        /* Django Message Styles */
+        .msg {
+            color: var(--success-color);
+            font-weight: bold;
+            text-align: center;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            margin: 1rem 0;
+            border-left: 4px solid var(--success-color);
+        }
+
+        .err {
+            color: var(--error-color);
+            font-weight: bold;
+            text-align: center;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            margin: 1rem 0;
+            border-left: 4px solid var(--error-color);
+        }
+
+        /* No Data Message */
+        .no-data {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .main-content {
+                padding: 1.5rem;
+            }
+            
+            .form-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .desktop-nav {
+                display: none;
+            }
+
+            .mobile-nav {
+                display: flex;
+            }
+
+            .main-content {
+                margin-top: 20px;
+                margin-bottom: var(--mobile-nav-height);
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+                margin-bottom: 1.5rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            .form-box {
+                padding: 1.5rem;
+            }
+
+            .theme-toggle {
+                top: 10px;
+                right: 10px;
+                width: 40px;
+                height: 40px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 0.75rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-box {
+                padding: 1rem;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+
+            th, td {
+                padding: 0.75rem;
+            }
+
+            .theme-toggle {
+                top: 5px;
+                right: 5px;
+                width: 35px;
+                height: 35px;
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-hover);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Theme Toggle Button -->
+    <button class="theme-toggle" id="themeToggle">
+        <i class="bi bi-moon-stars" id="themeIcon"></i>
+    </button>
+
+    <!-- Desktop Navigation -->
+    <nav class="desktop-nav">
+        <a href="{% url 'portal' %}" class="nav-brand">🎓 Chuka Portal</a>
+        <ul class="nav-links">
+            <li><a href="{% url 'homepage' %}" class="nav-link"><i class="bi bi-house"></i> Homepage</a></li>
+            <li><a href="{% url 'timetable' %}" class="nav-link active"><i class="bi bi-calendar-week"></i> Timetable</a></li>
+            <li><a href="{% url 'displayer-board' 'news' %}" class="nav-link"><i class="bi bi-newspaper"></i> News</a></li>
+            <li><a href="{% url 'displayer-board' 'hostels' %}" class="nav-link"><i class="bi bi-buildings"></i> Hostels</a></li>
+            <li><a href="{% url 'chat-board' %}" class="nav-link"><i class="bi bi-chat-left-text"></i> Live Chat</a></li>
+            <li><a href="{% url 'logout' %}" class="nav-link logout"><i class="bi bi-gear"></i> Logout</a></li>
+        </ul>
+    </nav>
+
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav">
+        <a href="{% url 'homepage' %}" class="nav-item">
+            <i class="bi bi-house nav-icon"></i>
+            <span class="nav-label">Home</span>
+        </a>
+        <a href="{% url 'timetable' %}" class="nav-item active">
+            <i class="bi bi-calendar-week nav-icon"></i>
+            <span class="nav-label">Schedule</span>
+        </a>
+        <a href="{% url 'displayer-board' 'news' %}" class="nav-item">
+            <i class="bi bi-newspaper nav-icon"></i>
+            <span class="nav-label">News</span>
+        </a>
+        <a href="{% url 'displayer-board' 'hostels' %}" class="nav-item">
+            <i class="bi bi-buildings nav-icon"></i>
+            <span class="nav-label">Hostels</span>
+        </a>
+        <a href="{% url 'chat-board' %}" class="nav-item">
+            <i class="bi bi-chat-left-text nav-icon"></i>
+            <span class="nav-label">Chat</span>
+        </a>
+        <a href="{% url 'logout' %}" class="nav-item">
+            <i class="bi bi-gear nav-icon"></i>
+            <span class="nav-label">Settings</span>
+        </a>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container-fluid">
+            <h1>Class Scheduler</h1>
+
+            <!-- Django Messages -->
+            {% if messages %}
+            <div id="djangoMessages">
+                {% for message in messages %}
+                <div class="{% if message.tags == 'error' %}err{% else %}msg{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Message Display Area for JS -->
+            <div id="messageContainer" class="message-container">
+                <!-- JS messages will be dynamically inserted here -->
+            </div>
+
+            <!-- Toggle Button -->
+            <div class="text-center">
+                <button id="toggleFormBtn" class="toggle-btn">
+                    <i class="bi bi-plus-lg"></i> Add New Session
+                </button>
+            </div>
+
+            <!-- Add Session Form -->
+            <div class="form-box" id="sessionForm">
+                <h2>Add Class Session</h2>
+                <form method="POST" action="">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_session">
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="course_code">Course Code:</label>
+                            <input type="text" id="course_code" name="course_code" required placeholder="e.g., CS101">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="course_name">Course Name (optional):</label>
+                            <input type="text" id="course_name" name="course_name" placeholder="e.g., Introduction to Programming">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="class_type">Status:</label>
+                            <select id="class_type" name="class_type" required>
+                                <option value="BOUNCED">Bounced</option>
+                                <option value="CHANGED">Changed Venue</option>
+                                <option value="FIXED">Fixed</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="day">Day:</label>
+                            <select id="day" name="day" required>
+                                <option>Monday</option>
+                                <option>Tuesday</option>
+                                <option>Wednesday</option>
+                                <option>Thursday</option>
+                                <option>Friday</option>
+                                <option>Saturday</option>
+                                <option>Sunday</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="week_option">Week Option:</label>
+                            <select id="week_option" name="week_option" required>
+                                <option value="this_week">This Week</option>
+                                <option value="next_week">Next Week</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="timeslot">Timeslot:</label>
+                            <select id="timeslot" name="timeslot" required>
+                                <option value="7-10">7.00 AM → 10.00 AM</option>
+                                <option value="10-1">10.00 AM → 1.00 PM</option>
+                                <option value="1-4">1.00 PM → 4.00 PM</option>
+                                <option value="4-7">4.00 PM → 7.00 PM</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="venue">Venue:</label>
+                            <input type="text" id="venue" name="venue" required placeholder="e.g., Lecture Hall A">
+                        </div>
+
+                        <button type="submit" class="btn-primary">
+                            <i class="bi bi-calendar-plus"></i> Add Session
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Bounced Classes -->
+            <section>
+                <h2><i class="bi bi-exclamation-triangle"></i> Bounced Classes</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Course</th>
+                                <th>Day</th>
+                                <th>Week</th>
+                                <th>Timeslot</th>
+                                <th>Venue</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bouncedTable">
+                            {% for cs in bounced %}
+                            <tr>
+                                <td>{{ cs.course_code }}</td>
+                                <td>{{ cs.day }}</td>
+                                <td>{{ cs.get_week_option_display }}</td>
+                                <td>{{ cs.get_timeslot_display }}</td>
+                                <td>{{ cs.venue }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="no-data">No bounced classes</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Changed Classes -->
+            <section>
+                <h2><i class="bi bi-arrow-left-right"></i> Changed Venue Classes</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Course</th>
+                                <th>Day</th>
+                                <th>Week</th>
+                                <th>Timeslot</th>
+                                <th>New Venue</th>
+                                <th>Previous Venue</th>
+                            </tr>
+                        </thead>
+                        <tbody id="changedTable">
+                            {% for cs in changed %}
+                            <tr>
+                                <td>{{ cs.course_code }}</td>
+                                <td>{{ cs.day }}</td>
+                                <td>{{ cs.get_week_option_display }}</td>
+                                <td>{{ cs.get_timeslot_display }}</td>
+                                <td>{{ cs.venue }}</td>
+                                <td>{{ cs.previous_venue }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="no-data">No changed classes</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Fixed Classes -->
+            <section>
+                <h2><i class="bi bi-check-circle"></i> Fixed Classes</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Course</th>
+                                <th>Day</th>
+                                <th>Week</th>
+                                <th>Timeslot</th>
+                                <th>Venue</th>
+                            </tr>
+                        </thead>
+                        <tbody id="fixedTable">
+                            {% for cs in fixed %}
+                            <tr>
+                                <td>{{ cs.course_code }}</td>
+                                <td>{{ cs.day }}</td>
+                                <td>{{ cs.get_week_option_display }}</td>
+                                <td>{{ cs.get_timeslot_display }}</td>
+                                <td>{{ cs.venue }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="no-data">No fixed classes</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Free Venues -->
+            <section>
+                <h2><i class="bi bi-geo-alt"></i> Free Venues</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Day</th>
+                                <th>Week</th>
+                                <th>Timeslot</th>
+                                <th>Available Venues</th>
+                            </tr>
+                        </thead>
+                        <tbody id="freeVenuesTable">
+                            {% for slot in free_slots %}
+                            <tr>
+                                <td>{{ slot.day }}</td>
+                                <td>{{ slot.week }}</td>
+                                <td>{{ slot.timeslot }}</td>
+                                <td>
+                                    {% if slot.free %}
+                                    {{ slot.free|join:", " }}
+                                    {% else %}
+                                    <span style="color: var(--error-color);">No free venues</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="no-data">No free venues detected</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const html = document.documentElement;
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            html.setAttribute('data-theme', newTheme);
+            themeIcon.className = newTheme === 'dark' ? 'bi bi-moon-stars' : 'bi bi-sun';
+            
+            // Save theme preference
+            localStorage.setItem('theme', newTheme);
+        });
+
+        // Initialize theme from localStorage
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        html.setAttribute('data-theme', savedTheme);
+        themeIcon.className = savedTheme === 'dark' ? 'bi bi-moon-stars' : 'bi bi-sun';
+
+        // Form Toggle with Security
+        const toggleBtn = document.getElementById("toggleFormBtn");
+        const formBox = document.getElementById("sessionForm");
+
+        // Hide form initially
+        formBox.style.display = "none";
+
+        toggleBtn.addEventListener("click", () => {
+            if (formBox.style.display === "none" || formBox.style.display === "") {
+                const code = prompt("Enter secret code to access:");
+                if (code === "chukasecretary") {
+                    formBox.style.display = "block";
+                    toggleBtn.innerHTML = '<i class="bi bi-dash-lg"></i> Hide Form';
+                    // Scroll to form
+                    formBox.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    showMessage("❌ Incorrect code! Access denied.", "error");
+                }
+            } else {
+                formBox.style.display = "none";
+                toggleBtn.innerHTML = '<i class="bi bi-plus-lg"></i> Add New Session';
+            }
+        });
+
+        // Handle form submission to show confirmation
+        const form = formBox.querySelector('form');
+        form.addEventListener('submit', function(e) {
+            // Client-side validation
+            const courseCode = document.getElementById('course_code').value;
+            const venue = document.getElementById('venue').value;
+            
+            if (!courseCode.trim() || !venue.trim()) {
+                e.preventDefault();
+                showMessage("❌ Please fill in all required fields", "error");
+                return;
+            }
+            
+            // Show loading/confirmation message
+            showMessage("⏳ Adding session...", "success");
+        });
+
+        // Mobile Navigation Active State
+        const navItems = document.querySelectorAll('.mobile-nav .nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                navItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+            });
+        });
+
+        // Show Message Function
+        function showMessage(text, type) {
+            const container = document.getElementById('messageContainer');
+            const alert = document.createElement('div');
+            alert.className = `alert ${type}`;
+            alert.innerHTML = text;
+            
+            container.appendChild(alert);
+            
+            // Remove message after 5 seconds
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        // Auto-hide Django messages after 5 seconds
+        document.addEventListener('DOMContentLoaded', () => {
+            const djangoMessages = document.getElementById('djangoMessages');
+            if (djangoMessages) {
+                setTimeout(() => {
+                    djangoMessages.style.opacity = '0';
+                    djangoMessages.style.transition = 'opacity 0.5s ease';
+                    setTimeout(() => {
+                        djangoMessages.style.display = 'none';
+                    }, 500);
+                }, 5000);
+            }
+
+            // Check if there's a form error and show form
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('error') || djangoMessages?.querySelector('.err')) {
+                formBox.style.display = "block";
+                toggleBtn.innerHTML = '<i class="bi bi-dash-lg"></i> Hide Form';
+            }
+
+            // Handle responsive adjustments on load
+            handleResponsiveAdjustments();
+        });
+
+        // Handle window resize for responsive adjustments
+        window.addEventListener('resize', handleResponsiveAdjustments);
+
+        function handleResponsiveAdjustments() {
+            const isMobile = window.innerWidth <= 768;
+            document.body.style.paddingBottom = isMobile ? 'var(--mobile-nav-height)' : '0';
+            
+            // Adjust table container padding for mobile
+            const tableContainers = document.querySelectorAll('.table-container');
+            tableContainers.forEach(container => {
+                if (isMobile) {
+                    container.style.margin = '1rem -0.75rem';
+                    container.style.borderRadius = '0';
+                } else {
+                    container.style.margin = '1.5rem 0';
+                    container.style.borderRadius = '10px';
+                }
+            });
+        }
+
+        // Add smooth scrolling to anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add hover effect to table rows
+        document.querySelectorAll('tbody tr').forEach(row => {
+            row.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-2px)';
+                this.style.boxShadow = '0 4px 12px var(--shadow-color)';
+            });
+            
+            row.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+                this.style.boxShadow = 'none';
+            });
+        });
+    </script>
+</body>
+</html>
