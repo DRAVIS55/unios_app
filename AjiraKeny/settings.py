@@ -155,7 +155,7 @@ REST_FRAMEWORK = {
         'rest_framework.authentication.SessionAuthentication',
     ]
 }
-ORS_API_KEY = 'eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjU2NWMzNTBlYzdiMTRjNmRhNzViMTA0MmEyY2JmNWViIiwiaCI6Im11cm11cjY0In0='
+ORS_API_KEY = ''
 # settings.py - Free mapping configuration
 import os
 
